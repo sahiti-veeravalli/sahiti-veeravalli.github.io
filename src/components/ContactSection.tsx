@@ -7,6 +7,7 @@ type Social = {
   href: string;
   username: string;
   copyValue: string;
+  glow: string; // rgb triplet for hover shadow
   icon: React.ReactNode;
 };
 
