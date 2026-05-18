@@ -1,4 +1,4 @@
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState } from "react";
 import { Copy, Check } from "lucide-react";
 
@@ -17,7 +17,7 @@ const socials: Social[] = [
     username: "sahiti-veeravalli",
     copyValue: "https://github.com/sahiti-veeravalli",
     icon: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="#ffffff">
+      <svg className="w-6 h-6" viewBox="0 0 24 24" fill="#ffffff">
         <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
       </svg>
     ),
@@ -28,7 +28,7 @@ const socials: Social[] = [
     username: "in/sahiti-veeravalli",
     copyValue: "https://www.linkedin.com/in/sahiti-veeravalli/",
     icon: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24" fill="#0A66C2">
+      <svg className="w-6 h-6" viewBox="0 0 24 24" fill="#0A66C2">
         <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.852 3.37-1.852 3.601 0 4.267 2.37 4.267 5.455v6.288zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
       </svg>
     ),
@@ -39,17 +39,18 @@ const socials: Social[] = [
     username: "sahithi.veeravalli19@gmail.com",
     copyValue: "sahithi.veeravalli19@gmail.com",
     icon: (
-      <svg className="w-8 h-8" viewBox="0 0 24 24">
-        <path fill="#4285F4" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-1.819V7.73L12 14.91l-8.545-7.18v13.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/>
-        <path fill="#34A853" d="M3.455 21.003h-1.82A1.636 1.636 0 010 19.367V7.73l3.455 2.59z"/>
-        <path fill="#FBBC04" d="M24 5.457v2.273l-3.455 2.59V4.64l1.528-1.146C23.69 2.28 24 3.434 24 5.457z"/>
-        <path fill="#EA4335" d="M20.545 4.64v5.68L12 14.91 3.455 7.73v-3.09L12 11.82z"/>
+      <svg className="w-6 h-6" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-1.819V7.73L12 14.91l-8.545-7.18v13.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z" />
+        <path fill="#34A853" d="M3.455 21.003h-1.82A1.636 1.636 0 010 19.367V7.73l3.455 2.59z" />
+        <path fill="#FBBC04" d="M24 5.457v2.273l-3.455 2.59V4.64l1.528-1.146C23.69 2.28 24 3.434 24 5.457z" />
+        <path fill="#EA4335" d="M20.545 4.64v5.68L12 14.91 3.455 7.73v-3.09L12 11.82z" />
       </svg>
     ),
   },
 ];
 
-const SocialCard = ({ social }: { social: Social }) => {
+const SocialIcon = ({ social }: { social: Social }) => {
+  const [hovered, setHovered] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async (e: React.MouseEvent) => {
@@ -58,32 +59,44 @@ const SocialCard = ({ social }: { social: Social }) => {
     try {
       await navigator.clipboard.writeText(social.copyValue);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setTimeout(() => setCopied(false), 1500);
     } catch {}
   };
 
   return (
-    <div className="flex flex-col items-center gap-4 group">
+    <div
+      className="relative"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}>
       <a
         href={social.href}
         target={social.label !== "Gmail" ? "_blank" : undefined}
         rel={social.label !== "Gmail" ? "noopener noreferrer" : undefined}
         aria-label={social.label}
-        className="w-20 h-20 rounded-2xl border border-border/60 bg-card/40 flex items-center justify-center transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_15px_40px_-12px_hsl(82_85%_55%/0.35)]">
+        className="w-14 h-14 rounded-full border border-border flex items-center justify-center transition-all duration-300 hover:border-primary/40 hover:-translate-y-1 hover:shadow-[0_10px_30px_-10px_hsl(82_85%_55%/0.4)]">
         {social.icon}
       </a>
 
-      <div className="flex items-center gap-2">
-        <span className="text-sm md:text-base font-mono text-muted-foreground group-hover:text-foreground transition-colors break-all text-center">
-          {social.username}
-        </span>
-        <button
-          onClick={handleCopy}
-          aria-label={`Copy ${social.label}`}
-          className="p-1.5 rounded-md border border-border/60 text-muted-foreground hover:text-primary hover:border-primary/40 transition-all shrink-0">
-          {copied ? <Check className="w-3.5 h-3.5 text-primary" /> : <Copy className="w-3.5 h-3.5" />}
-        </button>
-      </div>
+      <AnimatePresence>
+        {hovered && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.18 }}
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-3 flex items-center gap-1.5 bg-card/90 backdrop-blur-sm border border-border/70 px-2.5 py-1 rounded-md shadow-lg pointer-events-auto z-20 whitespace-nowrap">
+            <span className="text-[11px] font-mono text-muted-foreground/90">
+              {social.username}
+            </span>
+            <button
+              onClick={handleCopy}
+              aria-label={`Copy ${social.label}`}
+              className="p-0.5 rounded text-muted-foreground hover:text-primary transition-colors">
+              {copied ? <Check className="w-3 h-3 text-primary" /> : <Copy className="w-3 h-3" />}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -114,7 +127,7 @@ const ContactSection = () => {
         </motion.h2>
 
         <motion.p
-          className="text-muted-foreground text-lg max-w-xl mx-auto mb-16"
+          className="text-muted-foreground text-base md:text-lg max-w-xl mx-auto mb-14"
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.5 }}>
@@ -122,12 +135,12 @@ const ContactSection = () => {
         </motion.p>
 
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-3 gap-10 md:gap-14 max-w-3xl mx-auto"
-          initial={{ opacity: 0, y: 30 }}
+          className="flex items-center justify-center gap-8 pb-20"
+          initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.7, duration: 0.8 }}>
+          transition={{ delay: 0.7 }}>
           {socials.map((s) => (
-            <SocialCard key={s.label} social={s} />
+            <SocialIcon key={s.label} social={s} />
           ))}
         </motion.div>
       </div>
