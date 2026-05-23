@@ -56,7 +56,7 @@ const ExperienceSection = () => {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ delay: 0.4, duration: 0.8 }}
           >
-            Experience & <span className="text-gradient-primary italic font-serif">achievements</span>
+            Experience & <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>achievements</span>
           </motion.h2>
         </motion.div>
 
