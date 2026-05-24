@@ -65,7 +65,7 @@ const EducationSection = () => {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ delay: 0.4, duration: 0.8 }}
           >
-            Academic <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}></span>
+            Academic <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>Journey</span>
           </motion.h2>
         </motion.div>
 
