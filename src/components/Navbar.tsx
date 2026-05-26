@@ -15,11 +15,46 @@ const navItems = [
   { label: "Contact", href: "#contact", id: "contact" },
 ];
 
-const resumeUrl = new URL("../assets/resume.pdf", import.meta.url).href;
+const resumeRequestMailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=sahithi.veeravalli19@gmail.com&su=${encodeURIComponent(
+  "Request for your resume"
+)}&body=${encodeURIComponent(
+  `Hi Sahiti,
+
+I’m reaching out to request a copy of your resume.
+
+My details:
+
+• Name:
+• Company / Organization:
+• Role:
+• Reason for reaching out:
+• How I found your portfolio:
+
+Additional information:
+(You can include any relevant details here.)
+
+Best regards,
+[Your Name]`
+)}`;
+
+const connectMailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=sahithi.veeravalli19@gmail.com&su=${encodeURIComponent(
+  "Interested in working together?"
+)}&body=${encodeURIComponent(
+  `## Interested in working together?
+
+I share my resume selectively to keep things personal and relevant.
+
+Send me:
+
+* who you are
+* what you're building / hiring for
+* why you’d like to connect
+
+Excited to hear from you.`
+)}`;
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isMobileResumeOpen, setIsMobileResumeOpen] = useState(false);
   const [showName, setShowName] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const activeId = useActiveSection(navItems.map((i) => i.id));
@@ -122,34 +157,14 @@ const Navbar = () => {
               </motion.span>
             </AnimatePresence>
           </motion.button>
-          <div className="relative group">
-            <motion.button
-              className="px-5 py-2.5 bg-primary text-primary-foreground rounded-full text-sm font-semibold hover:opacity-90 transition-opacity"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              Resume
-            </motion.button>
-            <div className="absolute right-0 top-full pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-              <div className="w-52 rounded-xl border border-border bg-popover/95 backdrop-blur-xl shadow-lg overflow-hidden">
-                <a
-                  href={resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block px-4 py-3 text-sm text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
-                >
-                  Open in browser
-                </a>
-                <a
-                  href={resumeUrl}
-                  download
-                  className="block px-4 py-3 text-sm text-foreground hover:bg-primary/10 hover:text-primary transition-colors border-t border-border"
-                >
-                  Download PDF
-                </a>
-              </div>
-            </div>
-          </div>
+          <a
+            href={resumeRequestMailUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2.5 bg-primary text-primary-foreground rounded-full text-sm font-semibold hover:opacity-90 transition-opacity"
+          >
+            Resume
+          </a>
         </div>
 
         <div className="md:hidden flex items-center gap-2">
@@ -172,47 +187,14 @@ const Navbar = () => {
               </motion.span>
             </AnimatePresence>
           </motion.button>
-          <div className="relative">
-            <motion.button
-              onClick={() => setIsMobileResumeOpen((current) => !current)}
-              className="px-4 py-2 rounded-full border border-border bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              aria-haspopup="menu"
-              aria-expanded={isMobileResumeOpen}
-            >
-              Resume
-            </motion.button>
-            <AnimatePresence>
-              {isMobileResumeOpen && (
-                <motion.div
-                  className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-border bg-popover/95 backdrop-blur-xl shadow-lg overflow-hidden z-50"
-                  initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <a
-                    href={resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block px-4 py-3 text-sm text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
-                    onClick={() => setIsMobileResumeOpen(false)}
-                  >
-                    Open in browser
-                  </a>
-                  <a
-                    href={resumeUrl}
-                    download
-                    className="block px-4 py-3 text-sm text-foreground hover:bg-primary/10 hover:text-primary transition-colors border-t border-border"
-                    onClick={() => setIsMobileResumeOpen(false)}
-                  >
-                    Download PDF
-                  </a>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <a
+            href={resumeRequestMailUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 rounded-full border border-border bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
+          >
+            Resume
+          </a>
           <button onClick={() => setIsOpen(!isOpen)} className="flex flex-col gap-1.5 z-50" aria-label="Toggle navigation menu">
             <motion.span animate={isOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }} className="w-6 h-0.5 bg-foreground block" />
             <motion.span animate={isOpen ? { opacity: 0 } : { opacity: 1 }} className="w-6 h-0.5 bg-foreground block" />

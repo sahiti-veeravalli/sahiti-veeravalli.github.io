@@ -38,7 +38,29 @@ const socials: Social[] = [
   },
   {
     label: "Gmail",
-    href: "https://mail.google.com/mail/?view=cm&fs=1&to=sahithi.veeravalli19@gmail.com",
+    href: `https://mail.google.com/mail/?view=cm&fs=1&to=sahithi.veeravalli19@gmail.com&su=${encodeURIComponent(
+      "Interested in working together?"
+    )}&body=${encodeURIComponent(
+      `Hi Sahiti,
+
+I came across your portfolio and would like to connect.
+
+My details:
+
+• Name:
+• Company / Organization:
+• Role:
+• Reason for reaching out:
+
+Additional message:
+(You can include any relevant information here.)
+
+Looking forward to connecting.
+
+Best regards,
+[Your Name]
+`
+    )}`,
     username: "sahithi.veeravalli19@gmail.com",
     copyValue: "sahithi.veeravalli19@gmail.com",
     glow: "248, 113, 113",
