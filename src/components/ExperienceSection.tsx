@@ -37,7 +37,7 @@ const ExperienceSection = () => {
     <section id="experience" className="relative overflow-hidden">
       <motion.div
         ref={ref}
-        className="max-w-6xl mx-auto px-6 relative"
+        className="max-w-7xl mx-auto px-6 relative"
         animate={
           isInView
             ? {

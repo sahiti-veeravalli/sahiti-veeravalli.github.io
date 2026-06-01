@@ -17,17 +17,6 @@ const AboutSection = () => {
 
   return (
     <section id="about" className="relative overflow-hidden">
-      <motion.div
-        className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-primary/5 blur-3xl"
-        animate={{ x: [0, 30, -20, 0], y: [0, -30, 20, 0] }}
-        transition={{ duration: 15, repeat: Infinity }} />
-      
-      <motion.div
-        className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-accent/5 blur-3xl"
-        animate={{ x: [0, -40, 30, 0], y: [0, 20, -40, 0] }}
-        transition={{ duration: 18, repeat: Infinity }} />
-      
-
       <div ref={ref} className="max-w-7xl mx-auto px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <motion.div
@@ -40,7 +29,7 @@ const AboutSection = () => {
             </motion.p>
             <motion.h2 variants={item} className="text-4xl md:text-6xl font-bold mb-8">
               Passionate about{" "}
-              <span className="text-gradient-primary">building</span>
+              <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>building products</span>
             </motion.h2>
             <motion.div variants={item} className="space-y-6 text-muted-foreground text-lg leading-relaxed">
               <p>

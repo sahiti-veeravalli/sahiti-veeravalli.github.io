@@ -86,7 +86,7 @@ const ProjectsSection = () => {
             animate={headerInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.4 }}
           >
-            Selected <span className="text-gradient-primary">Works</span>
+            Selected <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>Works</span>
           </motion.h2>
         </motion.div>
 

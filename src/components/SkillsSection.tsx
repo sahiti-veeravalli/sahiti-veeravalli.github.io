@@ -112,21 +112,10 @@ const SkillCard = ({ category, delay }: { category: Category; delay: number }) =
         <h3 className="text-xl font-semibold text-foreground">{category.title}</h3>
       </div>
       <div className="space-y-4">
-        {category.skills.map((skill, i) => (
-          <div key={skill.name}>
-            <div className="flex items-center gap-3 mb-2">
-              <img src={skill.logo} alt={skill.name} className="w-6 h-6 object-contain" loading="lazy" />
-              <span className="text-sm text-foreground/90">{skill.name}</span>
-            </div>
-            <div className="h-1.5 rounded-full bg-secondary/60 overflow-hidden ml-9">
-              <motion.div
-                className="h-full rounded-full"
-                style={{ background: "linear-gradient(90deg, hsl(var(--primary)), hsl(120 70% 45%))" }}
-                initial={{ width: 0 }}
-                animate={inView ? { width: `${skill.level}%` } : {}}
-                transition={{ duration: 1.1, delay: delay + 0.2 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </div>
+        {category.skills.map((skill) => (
+          <div key={skill.name} className="flex items-center gap-3 mb-3">
+            <img src={skill.logo} alt={skill.name} className="w-6 h-6 object-contain" loading="lazy" />
+            <span className="text-sm text-foreground/90">{skill.name}</span>
           </div>
         ))}
       </div>
@@ -187,7 +176,7 @@ const SkillsSection = () => {
 
   return (
     <section id="skills" className="relative">
-      <div className="max-w-7xl mx-auto px-2 md:px-4">
+      <div className="max-w-7xl mx-auto px-6">
         <motion.div
           ref={headRef}
           initial={{ opacity: 0, y: 40 }}
@@ -197,7 +186,7 @@ const SkillsSection = () => {
         >
           <p className="text-primary font-mono text-sm tracking-[0.3em] uppercase mb-3">Expertise</p>
           <h2 className="text-4xl md:text-6xl font-bold">
-            Skills & <span className="text-gradient-primary">Tools</span>
+            Skills & <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>Tools</span>
           </h2>
         </motion.div>
 

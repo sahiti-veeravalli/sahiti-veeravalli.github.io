@@ -200,7 +200,7 @@ const ContactSection = () => {
           initial={{ opacity: 0, y: 40 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.3, duration: 0.8 }}>
-          Let's create <span className="text-gradient-primary">something amazing</span>
+          Let's create <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>something amazing</span>
         </motion.h2>
 
         <motion.p

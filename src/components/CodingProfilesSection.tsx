@@ -55,13 +55,7 @@ const CodingProfilesSection = () => {
 
   return (
     <section id="coding-profiles" className="relative overflow-hidden">
-      <motion.div
-        className="absolute top-1/2 left-1/4 w-[400px] h-[400px] rounded-full bg-primary/5 blur-3xl"
-        animate={{ x: [0, 50, -30, 0], y: [0, -30, 40, 0] }}
-        transition={{ duration: 14, repeat: Infinity }}
-      />
-
-      <div ref={ref} className="max-w-6xl mx-auto px-6 relative z-10">
+      <div ref={ref} className="max-w-7xl mx-auto px-6 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 60 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -82,7 +76,7 @@ const CodingProfilesSection = () => {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ delay: 0.4, duration: 0.8 }}
           >
-            Coding <span className="text-gradient-primary">Profiles</span>
+            Coding <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>Profiles</span>
           </motion.h2>
         </motion.div>
 

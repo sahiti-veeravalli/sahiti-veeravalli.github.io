@@ -38,13 +38,7 @@ const EducationSection = () => {
 
   return (
     <section id="education" className="relative overflow-hidden">
-      <motion.div
-        className="absolute top-1/3 right-0 w-[500px] h-[500px] rounded-full bg-accent/5 blur-3xl"
-        animate={{ x: [0, -40, 20, 0], y: [0, 30, -20, 0] }}
-        transition={{ duration: 16, repeat: Infinity }}
-      />
-
-      <div ref={ref} className="max-w-5xl mx-auto px-6">
+      <div ref={ref} className="max-w-7xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 60 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}

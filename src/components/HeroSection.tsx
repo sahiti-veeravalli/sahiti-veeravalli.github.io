@@ -35,20 +35,6 @@ const AnimatedText = ({ text, className }: {text: string;className?: string;}) =
 const HeroSection = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden transform-gpu" style={{ contain: "layout paint style" }}>
-      {/* Animated orbs */}
-      <motion.div
-        className="absolute top-1/4 left-1/4 w-72 h-72 rounded-full bg-primary/10 blur-3xl"
-        style={{ willChange: "transform, opacity" }}
-        animate={{ x: [0, 60, -30, 0], y: [0, -40, 20, 0], scale: [1, 1.3, 0.9, 1] }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }} />
-      
-      <motion.div
-        className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-accent/10 blur-3xl"
-        style={{ willChange: "transform, opacity" }}
-        animate={{ x: [0, -50, 40, 0], y: [0, 30, -50, 0], scale: [1, 0.8, 1.2, 1] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} />
-      
-
       <motion.div className="relative z-10 max-w-7xl mx-auto px-6 text-center" style={{ willChange: "transform, opacity" }}>
         <motion.div
           className="transform-gpu"
@@ -69,11 +55,11 @@ const HeroSection = () => {
             <span className="block text-3xl md:text-5xl lg:text-6xl font-light text-muted-foreground">
               <AnimatedText text="Hi, I'm" />
             </span>
-            <span className="block text-5xl md:text-7xl lg:text-9xl font-bold text-gradient-primary">
-              <AnimatedText text="Sahiti" className="text-gradient-primary" />
+            <span className="block text-5xl md:text-7xl lg:text-9xl font-extrabold hero-name-font text-gradient-primary">
+              <AnimatedText text="Sahiti" className="text-gradient-primary hero-name-font" />
             </span>
             <motion.span
-              className="block text-5xl md:text-7xl lg:text-9xl mt-4 font-bold"
+              className="block text-5xl md:text-7xl lg:text-9xl mt-4 font-extrabold hero-name-font"
               initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ duration: 1.2, delay: 1.5 }}>

@@ -86,12 +86,6 @@ const CertificationsSection = () => {
 
   return (
     <section id="certifications" className="relative overflow-hidden">
-      <motion.div
-        className="absolute bottom-0 left-0 w-[600px] h-[600px] rounded-full bg-primary/3 blur-3xl"
-        animate={{ rotate: [0, 360] }}
-        transition={{ duration: 50, repeat: Infinity, ease: "linear" }}
-      />
-
       <div ref={ref} className="max-w-7xl mx-auto px-6 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 60 }}
@@ -113,7 +107,7 @@ const CertificationsSection = () => {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ delay: 0.4, duration: 0.8 }}
           >
-            Certifications & <span className="text-gradient-primary">Courses</span>
+            Certifications & <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>Courses</span>
           </motion.h2>
         </motion.div>
 

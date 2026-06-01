@@ -130,6 +130,11 @@
     background-image: linear-gradient(135deg, hsl(280 70% 45%), hsl(320 70% 42%));
   }
 
+  .hero-name-font {
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: -0.03em;
+  }
+
   .glow-primary {
     box-shadow: 0 0 40px -10px hsl(82 85% 55% / 0.4);
   }
