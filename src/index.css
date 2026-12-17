@@ -1,94 +1,92 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 3%;
-    --foreground: 0 0% 96%;
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
 
-    --card: 0 0% 6%;
-    --card-foreground: 0 0% 96%;
+    --card: 330 6% 7%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 0 0% 6%;
-    --popover-foreground: 0 0% 96%;
+    --popover: 330 6% 7%;
+    --popover-foreground: 0 0% 100%;
 
-    --primary: 82 85% 55%;
-    --primary-foreground: 0 0% 3%;
+    --primary: 43 100% 50%;
+    --primary-foreground: 0 0% 0%;
 
-    --secondary: 0 0% 12%;
+    --secondary: 330 5% 15%;
     --secondary-foreground: 0 0% 96%;
 
-    --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 55%;
+    --muted: 330 5% 11%;
+    --muted-foreground: 35 6% 57%;
 
-    --accent: 280 80% 60%;
-    --accent-foreground: 0 0% 96%;
+    --accent: 259 100% 75%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 3 100% 61%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 14%;
-    --input: 0 0% 14%;
-    --ring: 82 85% 55%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 43 100% 50%;
 
-    --radius: 0.75rem;
+    --radius: 0.25rem;
 
-    --glow-primary: 82 85% 55%;
-    --glow-accent: 280 80% 60%;
+    --glow-primary: 43 100% 50%;
+    --glow-accent: 259 100% 75%;
 
-    --sidebar-background: 0 0% 5%;
-    --sidebar-foreground: 0 0% 96%;
-    --sidebar-primary: 82 85% 55%;
-    --sidebar-primary-foreground: 0 0% 3%;
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 0 0% 14%;
-    --sidebar-ring: 82 85% 55%;
+    --sidebar-background: 0 0% 3%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 43 100% 50%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 330 5% 15%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 18%;
+    --sidebar-ring: 43 100% 50%;
   }
 
   .light {
-    --background: 0 0% 98%;
-    --foreground: 0 0% 8%;
+    --background: 40 20% 96%;
+    --foreground: 0 0% 6%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
+    --card-foreground: 0 0% 6%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 8%;
+    --popover-foreground: 0 0% 6%;
 
-    --primary: 82 75% 40%;
+    --primary: 38 96% 42%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 92%;
-    --secondary-foreground: 0 0% 12%;
+    --secondary: 36 12% 90%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 36 14% 92%;
+    --muted-foreground: 30 5% 42%;
 
-    --accent: 280 70% 55%;
+    --accent: 259 75% 58%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 3 84% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 86%;
-    --input: 0 0% 86%;
-    --ring: 82 75% 40%;
+    --border: 30 8% 82%;
+    --input: 30 8% 82%;
+    --ring: 38 96% 42%;
 
-    --glow-primary: 82 75% 40%;
-    --glow-accent: 280 70% 55%;
+    --glow-primary: 38 96% 42%;
+    --glow-accent: 259 75% 58%;
 
-    --sidebar-background: 0 0% 96%;
-    --sidebar-foreground: 0 0% 8%;
-    --sidebar-primary: 82 75% 40%;
+    --sidebar-background: 40 16% 94%;
+    --sidebar-foreground: 0 0% 6%;
+    --sidebar-primary: 38 96% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 92%;
-    --sidebar-accent-foreground: 0 0% 12%;
-    --sidebar-border: 0 0% 86%;
-    --sidebar-ring: 82 75% 40%;
+    --sidebar-accent: 36 12% 90%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 30 8% 82%;
+    --sidebar-ring: 38 96% 42%;
   }
 }
 
@@ -98,63 +96,118 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
-    font-family: 'Space Grotesk', sans-serif;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   code, pre {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Geist Mono', monospace;
+  }
+
+  ::selection {
+    background-color: hsl(43 100% 50% / 0.25);
+    color: hsl(43 100% 55%);
+  }
+
+  .light ::selection {
+    background-color: hsl(38 96% 42% / 0.2);
+    color: hsl(38 96% 30%);
   }
 }
 
 @layer utilities {
+  .font-display {
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-tech {
+    font-family: 'Geist Mono', monospace;
+  }
+
+  .font-serif-accent {
+    font-family: 'Instrument Serif', Georgia, serif;
+  }
+
   .text-gradient-primary {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(82 85% 55%), hsl(120 70% 45%));
+    background-image: linear-gradient(135deg, hsl(43 100% 56%), hsl(32 100% 52%));
   }
 
   .light .text-gradient-primary {
-    background-image: linear-gradient(135deg, hsl(82 75% 32%), hsl(120 65% 30%));
+    background-image: linear-gradient(135deg, hsl(38 96% 44%), hsl(28 92% 38%));
   }
 
   .text-gradient-accent {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(280 80% 60%), hsl(320 80% 55%));
-  }
-
-  .light .text-gradient-accent {
-    background-image: linear-gradient(135deg, hsl(280 70% 45%), hsl(320 70% 42%));
-  }
-
-  .hero-name-font {
-    font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: -0.03em;
+    background-image: linear-gradient(135deg, hsl(259 100% 75%), hsl(43 100% 55%));
   }
 
   .glow-primary {
-    box-shadow: 0 0 40px -10px hsl(82 85% 55% / 0.4);
+    box-shadow: 0 0 40px -12px hsl(43 100% 50% / 0.45);
   }
 
   .light .glow-primary {
-    box-shadow: 0 0 30px -10px hsl(82 75% 40% / 0.35);
+    box-shadow: 0 0 32px -12px hsl(38 96% 42% / 0.35);
   }
 
-  .glow-accent {
-    box-shadow: 0 0 40px -10px hsl(280 80% 60% / 0.4);
+  .bg-dk-grid {
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(25% - 1px),
+      hsl(43 100% 50% / 0.1) calc(25% - 1px),
+      hsl(43 100% 50% / 0.1) 25%
+    );
   }
 
-  .light .glow-accent {
-    box-shadow: 0 0 30px -10px hsl(280 70% 55% / 0.3);
+  .light .bg-dk-grid {
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(25% - 1px),
+      hsl(38 96% 42% / 0.12) calc(25% - 1px),
+      hsl(38 96% 42% / 0.12) 25%
+    );
   }
 
-  .border-gradient {
-    border: 1px solid transparent;
-    background-clip: padding-box;
-    background-origin: border-box;
+  /* Rolling dual-line editorial hover text (dkton.at signature) */
+  .dk-roll {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    line-height: 1.15;
+  }
+
+  .dk-roll-line {
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dk-roll-line.is-hover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translateY(115%);
+  }
+
+  .group:hover .dk-roll-line:not(.is-hover),
+  a:hover > .dk-roll .dk-roll-line:not(.is-hover),
+  button:hover > .dk-roll .dk-roll-line:not(.is-hover) {
+    transform: translateY(-115%);
+  }
+
+  .group:hover .dk-roll-line.is-hover,
+  a:hover > .dk-roll .dk-roll-line.is-hover,
+  button:hover > .dk-roll .dk-roll-line.is-hover {
+    transform: translateY(0);
   }
 
   .noise-bg {
@@ -163,56 +216,29 @@
 
   .noise-bg::before {
     content: '';
-    position: absolute;
+    position: fixed;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
     pointer-events: none;
-    z-index: 0;
+    z-index: 40;
   }
 
   .light .noise-bg::before {
-    opacity: 0.4;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.015'/%3E%3C/svg%3E");
-  }
-
-  .scroll-smooth {
-    scroll-behavior: smooth;
-  }
-
-  /* Green glow on hover for interactive elements */
-  a:hover,
-  button:hover,
-  .group:hover,
-  [role="button"]:hover,
-  input:hover,
-  textarea:hover,
-  select:hover {
-    box-shadow: 0 0 18px -4px hsl(82 85% 55% / 0.45), 0 0 6px -2px hsl(82 85% 55% / 0.25);
-    transition: box-shadow 0.3s ease;
-  }
-
-  .light a:hover,
-  .light button:hover,
-  .light .group:hover,
-  .light [role="button"]:hover,
-  .light input:hover,
-  .light textarea:hover,
-  .light select:hover {
-    box-shadow: 0 0 16px -4px hsl(82 75% 40% / 0.4), 0 0 5px -2px hsl(82 75% 40% / 0.2);
+    opacity: 0.35;
   }
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 90px;
+  scroll-padding-top: 96px;
 }
 
 section[id] {
-  scroll-margin-top: 90px;
+  scroll-margin-top: 96px;
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -220,10 +246,16 @@ section[id] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 3px;
+  background: hsl(var(--muted-foreground) / 0.28);
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--primary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-roll-line {
+    transition: none;
+  }
 }

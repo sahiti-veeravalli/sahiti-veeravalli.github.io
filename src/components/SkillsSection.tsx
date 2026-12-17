@@ -1,11 +1,11 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import { soundEngine } from "@/lib/soundEngine";
 import {
   Palette,
   Settings,
   Wrench,
   Brain,
-  Sparkles,
   Code2,
   Box,
   Database,
@@ -15,8 +15,9 @@ import {
   Cloud,
 } from "lucide-react";
 
-type Skill = { name: string; level: number; logo: string };
+type Skill = { name: string; logo: string };
 type Category = {
+  index: string;
   title: string;
   icon: typeof Palette;
   skills: Skill[];
@@ -24,56 +25,58 @@ type Category = {
 
 const categories: Category[] = [
   {
+    index: "01",
     title: "Languages",
     icon: LanguagesIcon,
     skills: [
-      { name: "Java", level: 90, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" },
-      { name: "Python", level: 85, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
-      { name: "C", level: 90, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg" },
-      { name: "JavaScript", level: 80, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" },
-      { name: "SQL", level: 95, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" },
+      { name: "Java", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" },
+      { name: "Python", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
+      { name: "C", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg" },
+      { name: "JavaScript", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" },
+      { name: "SQL", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" },
     ],
   },
   {
+    index: "02",
     title: "Frontend",
     icon: Palette,
     skills: [
-      { name: "React", level: 90, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
-      { name: "Tailwind", level: 75, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" },
-      { name: "HTML", level: 92, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" },
-      { name: "CSS", level: 90, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" },
-      { name: "TypeScript", level: 80, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" },
+      { name: "React", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
+      { name: "Tailwind", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" },
+      { name: "HTML", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" },
+      { name: "CSS", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" },
+      { name: "TypeScript", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" },
     ],
   },
   {
+    index: "03",
     title: "Backend",
     icon: Settings,
     skills: [
-      { name: "Spring Boot", level: 85, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" },
-      { name: "REST APIs", level: 88, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg" },
-      { name: "Node.js", level: 82, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" },
-      { name: "JPA/Hibernate", level: 78, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/hibernate/hibernate-original.svg" },
+      { name: "Spring Boot", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" },
+      { name: "REST APIs", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg" },
+      { name: "Node.js", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" },
+      { name: "JPA / Hibernate", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/hibernate/hibernate-original.svg" },
     ],
   },
   {
+    index: "04",
     title: "Databases & Cloud",
     icon: Cloud,
     skills: [
-      { name: "MySQL", level: 85, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" },
-      { name: "AWS", level: 72, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg" },
-      { name: "PostgreSQL (learning)", level: 50, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" },
+      { name: "MySQL", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" },
+      { name: "AWS", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg" },
+      { name: "PostgreSQL (learning)", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" },
     ],
   },
   {
+    index: "05",
     title: "Dev Tools",
     icon: Wrench,
     skills: [
-      { name: "Git / GitHub", level: 92, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" },
-      // { name: "", level: 92, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" },
-      // { name: "Docker", level: 78, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" },
-      // { name: "Linux", level: 80, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" },
-      { name: "Postman", level: 85, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg" },
-      { name: "Jenkins", level: 70, logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jenkins/jenkins-original.svg" },
+      { name: "Git / GitHub", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" },
+      { name: "Postman", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg" },
+      { name: "Jenkins", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jenkins/jenkins-original.svg" },
     ],
   },
 ];
@@ -86,92 +89,8 @@ const fundamentals = [
   { name: "Computer Networks", icon: Network },
 ];
 
-const aiTools = [
-  // { name: "GitHub Copilot", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" },
-  // { name: "Cursor", logo: "https://www.cursor.com/favicon.ico" },
-  // { name: "ChatGPT", logo: "https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg" },
-  // { name: "Claude", logo: "https://claude.ai/favicon.ico" },
-  // { name: "Postman AI", logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg" },
-];
-
-const SkillCard = ({ category, delay }: { category: Category; delay: number }) => {
-  const Icon = category.icon;
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 40 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, delay }}
-      className="rounded-2xl border border-border bg-card/40 backdrop-blur-sm p-6 hover:border-primary/50 transition-all duration-300 hover:shadow-[0_0_30px_-10px_hsl(var(--primary)/0.4)]"
-    >
-      <div className="flex items-center gap-3 mb-6">
-        <Icon className="w-6 h-6 text-primary" />
-        <h3 className="text-xl font-semibold text-foreground">{category.title}</h3>
-      </div>
-      <div className="space-y-4">
-        {category.skills.map((skill) => (
-          <div key={skill.name} className="flex items-center gap-3 mb-3">
-            <img src={skill.logo} alt={skill.name} className="w-6 h-6 object-contain" loading="lazy" />
-            <span className="text-sm text-foreground/90">{skill.name}</span>
-          </div>
-        ))}
-      </div>
-    </motion.div>
-  );
-};
-
-const PillRow = ({
-  title,
-  icon: Icon,
-  items,
-  delay,
-}: {
-  title: string;
-  icon: typeof Brain;
-  items: { name: string; icon?: typeof Brain; logo?: string }[];
-  delay: number;
-}) => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, delay }}
-      className="rounded-2xl border border-border bg-card/40 backdrop-blur-sm p-6"
-    >
-      <div className="flex items-center gap-3 mb-5">
-        <Icon className="w-6 h-6 text-primary" />
-        <h3 className="text-xl font-semibold text-foreground">{title}</h3>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        {items.map((item) => {
-          const ItemIcon = item.icon;
-          return (
-            <div
-              key={item.name}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-background/40 hover:border-primary/60 hover:shadow-[0_0_20px_-8px_hsl(var(--primary)/0.5)] transition-all duration-300"
-            >
-              {ItemIcon ? (
-                <ItemIcon className="w-4 h-4 text-primary" />
-              ) : item.logo ? (
-                <img src={item.logo} alt={item.name} className="w-5 h-5 object-contain" loading="lazy" />
-              ) : null}
-              <span className="text-sm text-foreground/90">{item.name}</span>
-            </div>
-          );
-        })}
-      </div>
-    </motion.div>
-  );
-};
-
 const SkillsSection = () => {
-  const headRef = useRef(null);
+  const headRef = useRef<HTMLDivElement>(null);
   const inView = useInView(headRef, { once: true, margin: "-80px" });
 
   return (
@@ -179,26 +98,114 @@ const SkillsSection = () => {
       <div className="max-w-7xl mx-auto px-6">
         <motion.div
           ref={headRef}
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="mb-12"
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-14 flex flex-col md:flex-row md:items-end justify-between gap-4"
         >
-          <p className="text-primary font-mono text-sm tracking-[0.3em] uppercase mb-3">Expertise</p>
-          <h2 className="text-4xl md:text-6xl font-bold">
-            Skills & <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>Tools</span>
-          </h2>
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary mb-4">
+              [ 03 / Expertise ]
+            </p>
+            <h2 className="font-display text-5xl md:text-7xl font-extrabold uppercase leading-[0.9] tracking-[-0.02em]">
+              Skills &amp;{" "}
+              <span className="font-serif-accent italic font-normal lowercase text-primary tracking-normal">
+                stack
+              </span>
+            </h2>
+          </div>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            06 Core Capabilities
+          </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-5">
-          {categories.map((c, i) => (
-            <SkillCard key={c.title} category={c} delay={i * 0.1} />
-          ))}
-        </div>
+        {/* 6-Cell Architectural Hairline Bento Matrix */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-border/80 rounded-sm overflow-hidden bg-border/50 gap-[1px]">
+          {categories.map((category, idx) => {
+            const Icon = category.icon;
+            return (
+              <motion.div
+                key={category.title}
+                initial={{ opacity: 0, y: 20 }}
+                animate={inView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.55, delay: 0.06 * idx }}
+                onMouseEnter={() => soundEngine.playCardNote(idx)}
+                className="group bg-card p-6 md:p-8 flex flex-col justify-between hover:bg-secondary/45 transition-colors duration-300"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-6 pb-4 border-b border-border/60">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-[11px] text-primary tracking-[0.18em]">
+                        {category.index}
+                      </span>
+                      <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-foreground group-hover:text-primary transition-colors">
+                        {category.title}
+                      </h3>
+                    </div>
+                    <Icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
 
-        <div className="space-y-5">
-          <PillRow title="Core CS Fundamentals" icon={Brain} items={fundamentals} delay={0.1} />
-          <PillRow title="AI-Assisted Development" icon={Sparkles} items={aiTools} delay={0.2} />
+                  <div className="flex flex-wrap gap-2">
+                    {category.skills.map((skill) => (
+                      <div
+                        key={skill.name}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm border border-border/80 bg-background/60 hover:border-primary/70 transition-colors"
+                      >
+                        <img
+                          src={skill.logo}
+                          alt={skill.name}
+                          className="w-4 h-4 object-contain"
+                          loading="lazy"
+                        />
+                        <span className="font-mono text-xs text-foreground/90">
+                          {skill.name}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+
+          {/* 6th Cell: Core CS Fundamentals */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.55, delay: 0.3 }}
+            className="group bg-card p-6 md:p-8 flex flex-col justify-between hover:bg-secondary/45 transition-colors duration-300"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-border/60">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono text-[11px] text-primary tracking-[0.18em]">
+                    06
+                  </span>
+                  <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-foreground group-hover:text-primary transition-colors">
+                    CS Fundamentals
+                  </h3>
+                </div>
+                <Brain className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {fundamentals.map((item) => {
+                  const ItemIcon = item.icon;
+                  return (
+                    <div
+                      key={item.name}
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm border border-border/80 bg-background/60 hover:border-primary/70 transition-colors"
+                    >
+                      <ItemIcon className="w-3.5 h-3.5 text-primary" />
+                      <span className="font-mono text-xs text-foreground/90">
+                        {item.name}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

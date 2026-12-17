@@ -15,35 +15,37 @@ import ScrollProgress from "@/components/ScrollProgress";
 
 const Index = () => {
   return (
-    <div className="bg-background text-foreground min-h-screen relative">
+    <div className="bg-background text-foreground min-h-screen relative noise-bg">
       <ScrollProgress />
       <CursorGlow />
       <Navbar />
-      <HeroSection />
-      <SectionWrapper>
-        <AboutSection />
-      </SectionWrapper>
-      <SectionWrapper>
-        <ProjectsSection />
-      </SectionWrapper>
-      <SectionWrapper>
-        <SkillsSection />
-      </SectionWrapper>
-      <SectionWrapper>
-        <ExperienceSection />
-      </SectionWrapper>
-      <SectionWrapper>
-        <EducationSection />
-      </SectionWrapper>
-      <SectionWrapper>
-        <CertificationsSection />
-      </SectionWrapper>
-      <SectionWrapper>
-        <CodingProfilesSection />
-      </SectionWrapper>
-      <SectionWrapper>
-        <ContactSection />
-      </SectionWrapper>
+      <main>
+        <HeroSection />
+        <SectionWrapper>
+          <AboutSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <ProjectsSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <SkillsSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <ExperienceSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <EducationSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <CertificationsSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <CodingProfilesSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <ContactSection />
+        </SectionWrapper>
+      </main>
       <Footer />
     </div>
   );

@@ -1,12 +1,24 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useState, useMemo } from "react";
+import { useRef, useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
+import { ArrowUpRight, Github, ExternalLink } from "lucide-react";
+import { soundEngine } from "@/lib/soundEngine";
 import project1 from "@/assets/project-1.jpg";
 import project2 from "@/assets/project-2.jpg";
 import project3 from "@/assets/project-3.jpg";
 import project4 from "@/assets/project-4.jpg";
 
-const projects = [
+type Project = {
+  title: string;
+  category: string;
+  description: string;
+  image: string;
+  tags: string[];
+  liveLink: string;
+  githubLink: string;
+};
+
+const projects: Project[] = [
   {
     title: "Pulse Dashboard",
     category: "Web App",
@@ -46,14 +58,21 @@ const projects = [
 ];
 
 const ProjectsSection = () => {
-  const headerRef = useRef(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const headerInView = useInView(headerRef, { once: true, margin: "-80px" });
+  const followerRef = useRef<HTMLDivElement>(null);
 
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(projects.map((p) => p.category)))],
     []
   );
   const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [hoveredState, setHoveredState] = useState<{
+    project: Project | null;
+    index: number;
+    direction: number;
+  }>({ project: null, index: -1, direction: 1 });
+
   const filtered = useMemo(
     () =>
       activeCategory === "All"
@@ -62,169 +81,283 @@ const ProjectsSection = () => {
     [activeCategory]
   );
 
-  return (
-    <section id="projects" className="relative">
-      <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          ref={headerRef}
-          initial={{ opacity: 0, y: 60 }}
-          animate={headerInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 1 }}
-          className="mb-12"
-        >
-          <motion.p
-            className="text-primary font-mono text-sm tracking-[0.3em] uppercase mb-4"
-            initial={{ opacity: 0, x: -40 }}
-            animate={headerInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            Portfolio
-          </motion.p>
-          <motion.h2
-            className="text-4xl md:text-6xl lg:text-7xl font-bold"
-            initial={{ opacity: 0, x: -60 }}
-            animate={headerInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.4 }}
-          >
-            Selected <span className="text-gradient-primary italic font-light tracking-tight" style={{ fontFamily: "'Instrument Serif', serif" }}>Works</span>
-          </motion.h2>
-        </motion.div>
+  // Smooth cursor-following thumbnail preview (desktop)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(hover: hover) and (min-width: 1024px)").matches) return;
 
-        <motion.div
-          className="flex flex-wrap gap-2 md:gap-3 mb-10"
-          initial={{ opacity: 0, y: 20 }}
-          animate={headerInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
-        >
-          {categories.map((cat) => {
-            const isActive = activeCategory === cat;
-            return (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`relative px-4 py-2 rounded-full text-xs md:text-sm font-mono uppercase tracking-wider border transition-colors duration-300 ${
-                  isActive
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "border-border text-muted-foreground hover:text-primary hover:border-primary/40"
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
-        </motion.div>
+    let rafId = 0;
+    let tx = 0;
+    let ty = 0;
+    let cx = 0;
+    let cy = 0;
 
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((project, i) => (
-              <ProjectCard key={project.title} project={project} index={i} />
-            ))}
-          </AnimatePresence>
-        </motion.div>
-      </div>
-    </section>
-  );
-};
+    const tick = () => {
+      cx += (tx - cx) * 0.16;
+      cy += (ty - cy) * 0.16;
+      if (followerRef.current) {
+        followerRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
 
-const ProjectCard = ({ project, index }: { project: typeof projects[0]; index: number }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-60px" });
+    const onMove = (e: MouseEvent) => {
+      tx = e.clientX + 28;
+      ty = Math.min(Math.max(e.clientY - 120, 80), window.innerHeight - 250);
+    };
 
-  const handleComingSoon = (e: React.MouseEvent) => {
+    window.addEventListener("mousemove", onMove, { passive: true });
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("mousemove", onMove);
+    };
+  }, []);
+
+  const handleRowEnter = (project: Project, index: number) => {
+    setHoveredState((prev) => {
+      if (prev.project?.title === project.title) return prev;
+      const dir = prev.index === -1 || index >= prev.index ? 1 : -1;
+      soundEngine.playProjectWipe(index);
+      return { project, index, direction: dir };
+    });
+  };
+
+  const handleComingSoon = (e: React.MouseEvent, idx = 0) => {
+    e.stopPropagation();
     e.preventDefault();
+    soundEngine.playButtonPress(idx);
     toast.success("Coming Soon :)", {
       description: "This project details will be available soon!",
       duration: 3000,
       style: {
-        borderRadius: "8px",
-        background: "hsl(82 85% 55% / 0.1)",
-        border: "1px solid hsl(82 85% 55% / 0.3)",
-        color: "hsl(0 0% 100%)",
+        borderRadius: "4px",
+        background: "#141213",
+        border: "1px solid hsl(43 100% 50% / 0.45)",
+        color: "#ffffff",
       },
     });
   };
 
   return (
-    <motion.div
-      ref={ref}
-      layout
-      className="group block relative rounded-2xl overflow-hidden bg-card border border-border hover:border-primary/50 transition-all duration-500"
-      initial={{ opacity: 0, y: 60, scale: 0.95 }}
-      animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.3 } }}
-      transition={{ delay: index * 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      style={{ perspective: "1000px" }}
-    >
-      <div className="relative overflow-hidden aspect-[4/3]">
-        <motion.img
-          src={project.image}
-          alt={project.title}
-          className="w-full h-full object-cover"
-          whileHover={{ scale: 1.12 }}
-          transition={{ duration: 0.7 }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/70 to-black/30 opacity-90 group-hover:opacity-100 transition-opacity duration-500" />
-      </div>
-
-      <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="text-xs font-mono text-primary uppercase tracking-wider">{project.category}</span>
-          <motion.span
-            className="h-px bg-primary"
-            initial={{ width: 0 }}
-            animate={isInView ? { width: 32 } : {}}
-            transition={{ delay: index * 0.2 + 0.5, duration: 0.6 }}
-          />
-        </div>
-        <h3 className="text-2xl md:text-3xl font-bold text-white mb-2 group-hover:text-primary transition-colors duration-300 drop-shadow-lg">
-          {project.title}
-        </h3>
-        <motion.p
-          className="text-white/90 text-sm mb-4 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 drop-shadow-md"
+    <section id="projects" className="relative">
+      <div className="max-w-7xl mx-auto px-6">
+        <motion.div
+          ref={headerRef}
+          initial={{ opacity: 0, y: 32 }}
+          animate={headerInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"
         >
-          {project.description}
-        </motion.p>
-        <div className="flex gap-2 flex-wrap mb-4">
-          {project.tags.map((tag) => (
-            <span key={tag} className="text-xs px-3 py-1 rounded-full bg-secondary text-secondary-foreground">
-              {tag}
-            </span>
-          ))}
-        </div>
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary mb-4">
+              [ 02 / Portfolio ]
+            </p>
+            <h2 className="font-display text-5xl md:text-7xl font-extrabold uppercase leading-[0.9] tracking-[-0.02em]">
+              Selected{" "}
+              <span className="font-serif-accent italic font-normal lowercase text-primary tracking-normal">
+                works
+              </span>
+            </h2>
+          </div>
 
-        {/* Links */}
-        <div className="flex gap-3 opacity-0 group-hover:opacity-100 transform translate-y-3 group-hover:translate-y-0 transition-all duration-500 delay-100">
-          <motion.button
-            onClick={handleComingSoon}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-            Live Demo
-          </motion.button>
-          <motion.button
-            onClick={handleComingSoon}
-            className="px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/40 text-white rounded-full text-xs font-semibold flex items-center gap-1.5 hover:bg-primary hover:border-primary hover:text-primary-foreground transition-colors cursor-pointer"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" /></svg>
-            GitHub
-          </motion.button>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((cat, idx) => {
+              const isActive = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => {
+                    setActiveCategory(cat);
+                    soundEngine.playButtonPress(idx);
+                  }}
+                  onMouseEnter={() => soundEngine.playNavTick(idx)}
+                  className={`px-3.5 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-[0.15em] border transition-colors duration-250 ${
+                    isActive
+                      ? "bg-primary text-primary-foreground border-primary font-semibold"
+                      : "border-border bg-card/60 text-muted-foreground hover:text-foreground hover:border-foreground/40"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        <div
+          className="border-t border-border/80"
+          onMouseLeave={() => setHoveredState({ project: null, index: -1, direction: 1 })}
+        >
+          <AnimatePresence mode="popLayout">
+            {filtered.map((project, i) => {
+              const isHovered = hoveredState.project?.title === project.title;
+              const isDimmed = hoveredState.project !== null && !isHovered;
+
+              return (
+                <motion.article
+                  key={project.title}
+                  layout
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: isDimmed ? 0.45 : 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  onMouseEnter={() => handleRowEnter(project, i)}
+                  onClick={(e) => handleComingSoon(e, i)}
+                  data-cursor-label="VIEW PROJECT"
+                  className="group relative border-b border-border/80 overflow-hidden cursor-pointer transition-opacity duration-300"
+                >
+                  {/* Full-bleed Amber Wipe Fill on Desktop Hover */}
+                  <div
+                    aria-hidden="true"
+                    className={`hidden lg:block absolute inset-0 bg-primary origin-left transition-transform duration-500 ease-dk-ease ${
+                      isHovered ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
+
+                  <div className="relative z-10 py-6 md:py-8 px-2 md:px-4 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center transition-transform duration-500 ease-dk-ease lg:group-hover:translate-x-2">
+                    <div className="lg:col-span-5 flex items-baseline gap-4 md:gap-6">
+                      <span
+                        className={`font-mono text-xs tracking-[0.2em] transition-colors duration-300 ${
+                          isHovered ? "lg:text-primary-foreground/80 text-primary" : "text-primary"
+                        }`}
+                      >
+                        0{i + 1}
+                      </span>
+                      <div>
+                        <span
+                          className={`block font-mono text-[10px] uppercase tracking-[0.2em] mb-1 transition-colors duration-300 ${
+                            isHovered
+                              ? "lg:text-primary-foreground/70 text-muted-foreground"
+                              : "text-muted-foreground"
+                          }`}
+                        >
+                          [ {project.category} ]
+                        </span>
+                        <h3
+                          className={`font-display text-3xl md:text-5xl font-extrabold uppercase italic tracking-tight transition-colors duration-300 ${
+                            isHovered ? "lg:text-primary-foreground text-foreground" : "text-foreground"
+                          }`}
+                        >
+                          {project.title}
+                        </h3>
+                      </div>
+                    </div>
+
+                    <p
+                      className={`lg:col-span-3 text-sm leading-relaxed transition-colors duration-300 ${
+                        isHovered
+                          ? "lg:text-primary-foreground/85 text-muted-foreground"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      {project.description}
+                    </p>
+
+                    <div className="lg:col-span-2 flex flex-wrap gap-1.5">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className={`px-2.5 py-1 rounded-sm font-mono text-[10px] uppercase tracking-wider border transition-colors duration-300 ${
+                            isHovered
+                              ? "lg:border-primary-foreground/30 lg:text-primary-foreground lg:bg-primary-foreground/10 border-border text-foreground/80 bg-secondary/70"
+                              : "border-border text-foreground/80 bg-secondary/60"
+                          }`}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="lg:col-span-2 flex items-center lg:justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={(e) => handleComingSoon(e, i)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-wider border transition-colors duration-300 ${
+                          isHovered
+                            ? "lg:border-primary-foreground lg:bg-primary-foreground lg:text-primary border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card text-foreground hover:border-primary hover:text-primary"
+                        }`}
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        <span>Demo</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleComingSoon(e, i)}
+                        aria-label={`${project.title} GitHub`}
+                        className={`inline-flex items-center justify-center w-8 h-8 rounded-sm border transition-colors duration-300 ${
+                          isHovered
+                            ? "lg:border-primary-foreground/40 lg:text-primary-foreground hover:lg:bg-primary-foreground/15 border-border text-foreground"
+                            : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/50"
+                        }`}
+                      >
+                        <Github className="w-3.5 h-3.5" />
+                      </button>
+                      <ArrowUpRight
+                        className={`hidden lg:block w-5 h-5 ml-1 transition-transform duration-300 ${
+                          isHovered
+                            ? "text-primary-foreground translate-x-0.5 -translate-y-0.5"
+                            : "text-muted-foreground"
+                        }`}
+                      />
+                    </div>
+
+                    <div className="lg:hidden mt-2 overflow-hidden rounded-sm border border-border aspect-[16/9]">
+                      <img
+                        src={project.image}
+                        alt={project.title}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
         </div>
       </div>
 
-      {/* Hover arrow */}
-      <motion.div
-        className="absolute top-6 right-6 w-12 h-12 rounded-full bg-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        whileHover={{ scale: 1.2, rotate: 45 }}
+      {/* Directional Slide-Stacking Preview Follower (dkton.at 49255.js) */}
+      <div
+        ref={followerRef}
+        aria-hidden="true"
+        className={`pointer-events-none fixed top-0 left-0 z-40 hidden lg:block w-[330px] rounded-sm overflow-hidden border border-primary/60 bg-card shadow-[0_24px_60px_rgba(0,0,0,0.72)] transition-all duration-300 ease-dk-ease ${
+          hoveredState.project ? "opacity-100 scale-100" : "opacity-0 scale-90"
+        }`}
+        style={{ willChange: "transform" }}
       >
-        <svg className="w-5 h-5 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 17L17 7M17 7H7M17 7v10" />
-        </svg>
-      </motion.div>
-    </motion.div>
+        <div className="relative aspect-[16/10] bg-black overflow-hidden">
+          <AnimatePresence initial={false} custom={hoveredState.direction}>
+            {hoveredState.project && (
+              <motion.img
+                key={hoveredState.project.title}
+                src={hoveredState.project.image}
+                alt={hoveredState.project.title}
+                custom={hoveredState.direction}
+                initial={{ y: hoveredState.direction > 0 ? "100%" : "-100%" }}
+                animate={{ y: "0%" }}
+                exit={{ y: hoveredState.direction > 0 ? "-100%" : "100%" }}
+                transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+          {hoveredState.project && (
+            <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between pointer-events-none">
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">
+                [ 0{hoveredState.index + 1} • {hoveredState.project.category} ]
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-sm bg-primary text-primary-foreground font-semibold">
+                Preview
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 };
 
