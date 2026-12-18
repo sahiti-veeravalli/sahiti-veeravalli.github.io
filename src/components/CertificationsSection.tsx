@@ -14,6 +14,7 @@ type Certification = {
   tags: string[];
   link: string;
   image: string;
+  badgeColor: string;
 };
 
 const certifications: Certification[] = [
@@ -26,6 +27,7 @@ const certifications: Certification[] = [
     tags: ["Routing", "Switching", "Security"],
     link: "https://drive.google.com/file/d/1LBEQujcQrVhx10mjr7xezfZ5nEaPVhuy/view?usp=sharing",
     image: certCcna,
+    badgeColor: "text-cyan-300",
   },
   {
     title: "SAP Certified Associate",
@@ -36,8 +38,34 @@ const certifications: Certification[] = [
     tags: ["ABAP Cloud", "Back-End", "SAP"],
     link: "https://drive.google.com/file/d/1UmiDjwwCQjig0o_7c4XK9r_uCTujRQ7b/view?usp=sharing",
     image: certSap,
+    badgeColor: "text-amber-300",
   },
 ];
+
+const CertificatePreviewStage = ({ cert }: { cert: Certification }) => (
+  <div className="w-full h-full bg-[#11131b] p-2 flex flex-col">
+    <div className="flex items-center justify-between px-1 pb-1.5 shrink-0">
+      <div className="flex items-center gap-1.5">
+        <span className="w-2 h-2 rounded-full bg-rose-400/90" />
+        <span className="w-2 h-2 rounded-full bg-amber-400/90" />
+        <span className="w-2 h-2 rounded-full bg-emerald-400/90" />
+      </div>
+      <span
+        className={`font-mono text-[9px] uppercase tracking-[0.18em] ${cert.badgeColor}`}
+      >
+        {cert.issuer} • Verified
+      </span>
+    </div>
+    <div className="flex-1 min-h-0 overflow-hidden rounded-[4px] bg-white">
+      <img
+        src={cert.image}
+        alt={cert.title}
+        className="w-full h-full object-cover object-top"
+        loading="lazy"
+      />
+    </div>
+  </div>
+);
 
 const courses = [
   {
@@ -326,12 +354,7 @@ const CertificationsSection = () => {
                   </div>
 
                   <div className="lg:hidden mt-2 overflow-hidden rounded-sm border border-border aspect-[16/9]">
-                    <img
-                      src={cert.image}
-                      alt={cert.title}
-                      className="w-full h-full object-cover object-top bg-white"
-                      loading="lazy"
-                    />
+                    <CertificatePreviewStage cert={cert} />
                   </div>
                 </div>
               </motion.article>
@@ -352,17 +375,17 @@ const CertificationsSection = () => {
         <div className="relative aspect-[16/10] bg-black overflow-hidden">
           <AnimatePresence initial={false} custom={hoveredState.direction}>
             {hoveredState.cert && (
-              <motion.img
+              <motion.div
                 key={hoveredState.cert.title}
-                src={hoveredState.cert.image}
-                alt={hoveredState.cert.title}
                 custom={hoveredState.direction}
                 initial={{ y: hoveredState.direction > 0 ? "100%" : "-100%" }}
                 animate={{ y: "0%" }}
                 exit={{ y: hoveredState.direction > 0 ? "-100%" : "100%" }}
                 transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0 w-full h-full object-cover object-top bg-white"
-              />
+                className="absolute inset-0"
+              >
+                <CertificatePreviewStage cert={hoveredState.cert} />
+              </motion.div>
             )}
           </AnimatePresence>
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
