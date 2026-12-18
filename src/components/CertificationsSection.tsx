@@ -1,21 +1,35 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { Award, ArrowUpRight } from "lucide-react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
+import { useRef, useState, useMemo, useEffect } from "react";
+import { toast } from "sonner";
+import { Award, ArrowUpRight, ExternalLink } from "lucide-react";
 import { soundEngine } from "@/lib/soundEngine";
 
-const certifications = [
+type Certification = {
+  title: string;
+  issuer: string;
+  date: string;
+  description: string;
+  tags: string[];
+  link: string;
+};
+
+const certifications: Certification[] = [
   {
-    index: "01",
     title: "CCNA: Enterprise Networking",
     issuer: "Cisco",
     date: "30 Jan 2026",
+    description:
+      "Enterprise networking, IP routing & switching, VLANs, and network security fundamentals.",
+    tags: ["Routing", "Switching", "Security"],
     link: "#",
   },
   {
-    index: "02",
     title: "SAP Certified Associate",
     issuer: "SAP",
     date: "12 Mar 2026",
+    description:
+      "Back-End Developer – ABAP Cloud architecture, enterprise data modeling, and cloud services.",
+    tags: ["ABAP Cloud", "Back-End", "SAP"],
     link: "#",
   },
 ];
@@ -55,63 +69,320 @@ const courses = [
 ];
 
 const CertificationsSection = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const headerRef = useRef<HTMLDivElement>(null);
+  const headerInView = useInView(headerRef, { once: true, margin: "-80px" });
+  const followerRef = useRef<HTMLDivElement>(null);
+
+  const issuers = useMemo(
+    () => ["All", ...Array.from(new Set(certifications.map((c) => c.issuer)))],
+    []
+  );
+  const [activeIssuer, setActiveIssuer] = useState<string>("All");
+  const [hoveredState, setHoveredState] = useState<{
+    cert: Certification | null;
+    index: number;
+    direction: number;
+  }>({ cert: null, index: -1, direction: 1 });
+
+  const filtered = useMemo(
+    () =>
+      activeIssuer === "All"
+        ? certifications
+        : certifications.filter((c) => c.issuer === activeIssuer),
+    [activeIssuer]
+  );
+
+  // Smooth cursor-following credential preview (desktop)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!window.matchMedia("(hover: hover) and (min-width: 1024px)").matches) return;
+
+    let rafId = 0;
+    let tx = 0;
+    let ty = 0;
+    let cx = 0;
+    let cy = 0;
+
+    const tick = () => {
+      cx += (tx - cx) * 0.16;
+      cy += (ty - cy) * 0.16;
+      if (followerRef.current) {
+        followerRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const onMove = (e: MouseEvent) => {
+      tx = e.clientX + 28;
+      ty = Math.min(Math.max(e.clientY - 120, 80), window.innerHeight - 250);
+    };
+
+    window.addEventListener("mousemove", onMove, { passive: true });
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("mousemove", onMove);
+    };
+  }, []);
+
+  const handleRowEnter = (cert: Certification, index: number) => {
+    setHoveredState((prev) => {
+      if (prev.cert?.title === cert.title) return prev;
+      const dir = prev.index === -1 || index >= prev.index ? 1 : -1;
+      soundEngine.playProjectWipe(index);
+      return { cert, index, direction: dir };
+    });
+  };
+
+  const handleCredentialClick = (
+    e: React.MouseEvent,
+    cert: Certification,
+    idx = 0
+  ) => {
+    e.stopPropagation();
+    e.preventDefault();
+    soundEngine.playButtonPress(idx);
+
+    if (cert.link && cert.link !== "#") {
+      window.open(cert.link, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    toast.success("Coming Soon :)", {
+      description: "Credential verification link will be available soon!",
+      duration: 3000,
+      style: {
+        borderRadius: "4px",
+        background: "#141213",
+        border: "1px solid hsl(43 100% 50% / 0.45)",
+        color: "#ffffff",
+      },
+    });
+  };
 
   return (
-    <section id="certifications" className="relative overflow-hidden">
-      <div ref={ref} className="max-w-7xl mx-auto px-6 relative z-10">
+    <section id="certifications" className="relative">
+      <div className="max-w-7xl mx-auto px-6">
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          ref={headerRef}
+          initial={{ opacity: 0, y: 32 }}
+          animate={headerInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-14"
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"
         >
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary mb-4">
-            [ 06 / Credentials ]
-          </p>
-          <h2 className="font-display text-5xl md:text-7xl font-extrabold uppercase leading-[0.9] tracking-[-0.02em]">
-            Certifications &amp;{" "}
-            <span className="font-serif-accent italic font-normal lowercase text-primary tracking-normal">
-              courses
-            </span>
-          </h2>
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary mb-4">
+              [ 06 / Credentials ]
+            </p>
+            <h2 className="font-display text-5xl md:text-7xl font-extrabold uppercase leading-[0.9] tracking-[-0.02em]">
+              Certifications &amp;{" "}
+              <span className="font-serif-accent italic font-normal lowercase text-primary tracking-normal">
+                courses
+              </span>
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {issuers.map((issuer, idx) => {
+              const isActive = activeIssuer === issuer;
+              return (
+                <button
+                  key={issuer}
+                  onClick={() => {
+                    setActiveIssuer(issuer);
+                    soundEngine.playButtonPress(idx);
+                  }}
+                  onMouseEnter={() => soundEngine.playNavTick(idx)}
+                  className={`px-3.5 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-[0.15em] border transition-colors duration-250 ${
+                    isActive
+                      ? "bg-primary text-primary-foreground border-primary font-semibold"
+                      : "border-border bg-card/60 text-muted-foreground hover:text-foreground hover:border-foreground/40"
+                  }`}
+                >
+                  {issuer}
+                </button>
+              );
+            })}
+          </div>
         </motion.div>
+      </div>
 
-        {/* Certifications */}
-        <div className="grid grid-cols-1 md:grid-cols-2 border border-border/80 rounded-sm overflow-hidden bg-border/50 gap-[1px]">
-          {certifications.map((cert, i) => (
-            <motion.a
-              key={cert.title}
-              href={cert.link}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.12 + i * 0.1, duration: 0.6 }}
-              onMouseEnter={() => soundEngine.playButtonHover(i)}
-              onClick={() => soundEngine.playButtonPress(i)}
-              data-cursor-label="CREDENTIAL"
-              className="group bg-card p-7 md:p-9 flex items-start justify-between gap-4 hover:bg-secondary/50 transition-colors duration-300"
-            >
-              <div className="flex items-start gap-4">
-                <div className="w-11 h-11 rounded-sm border border-primary/40 bg-primary/10 flex items-center justify-center shrink-0 text-primary">
-                  <Award className="w-5 h-5" />
+      {/* Certifications Full-Bleed Rows (matching ProjectsSection) */}
+      <div
+        className="w-full border-t border-border/80"
+        onMouseLeave={() =>
+          setHoveredState({ cert: null, index: -1, direction: 1 })
+        }
+      >
+        <AnimatePresence mode="popLayout">
+          {filtered.map((cert, i) => {
+            const isHovered = hoveredState.cert?.title === cert.title;
+            const isDimmed = hoveredState.cert !== null && !isHovered;
+
+            return (
+              <motion.article
+                key={cert.title}
+                layout
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: isDimmed ? 0.45 : 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                onMouseEnter={() => handleRowEnter(cert, i)}
+                onClick={(e) => handleCredentialClick(e, cert, i)}
+                data-cursor-label="CREDENTIAL"
+                className="group relative border-b border-border/80 overflow-hidden cursor-pointer transition-opacity duration-300"
+              >
+                {/* Full-bleed Amber Wipe Fill on Desktop Hover */}
+                <div
+                  aria-hidden="true"
+                  className={`hidden lg:block absolute inset-0 bg-primary origin-left transition-transform duration-500 ease-dk-ease ${
+                    isHovered ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+
+                <div className="relative z-10 max-w-7xl mx-auto px-6 py-6 md:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center transition-transform duration-500 ease-dk-ease lg:group-hover:translate-x-2">
+                  <div className="lg:col-span-5 flex items-baseline gap-4 md:gap-6">
+                    <span
+                      className={`font-mono text-xs tracking-[0.2em] transition-colors duration-300 ${
+                        isHovered
+                          ? "lg:text-primary-foreground/80 text-primary"
+                          : "text-primary"
+                      }`}
+                    >
+                      0{i + 1}
+                    </span>
+                    <div>
+                      <span
+                        className={`block font-mono text-[10px] uppercase tracking-[0.2em] mb-1 transition-colors duration-300 ${
+                          isHovered
+                            ? "lg:text-primary-foreground/70 text-muted-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        [ {cert.issuer} • {cert.date} ]
+                      </span>
+                      <h3
+                        className={`font-display text-3xl md:text-5xl font-extrabold uppercase italic tracking-tight transition-colors duration-300 ${
+                          isHovered
+                            ? "lg:text-primary-foreground text-foreground"
+                            : "text-foreground"
+                        }`}
+                      >
+                        {cert.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <p
+                    className={`lg:col-span-3 text-sm leading-relaxed transition-colors duration-300 ${
+                      isHovered
+                        ? "lg:text-primary-foreground/85 text-muted-foreground"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    {cert.description}
+                  </p>
+
+                  <div className="lg:col-span-2 flex flex-wrap gap-1.5">
+                    {cert.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className={`px-2.5 py-1 rounded-sm font-mono text-[10px] uppercase tracking-wider border transition-colors duration-300 ${
+                          isHovered
+                            ? "lg:border-primary-foreground/30 lg:text-primary-foreground lg:bg-primary-foreground/10 border-border text-foreground/80 bg-secondary/70"
+                            : "border-border text-foreground/80 bg-secondary/60"
+                        }`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="lg:col-span-2 flex items-center lg:justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={(e) => handleCredentialClick(e, cert, i)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-wider border transition-colors duration-300 ${
+                        isHovered
+                          ? "lg:border-primary-foreground lg:bg-primary-foreground lg:text-primary border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-card text-foreground hover:border-primary hover:text-primary"
+                      }`}
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      <span>Verify</span>
+                    </button>
+                    <ArrowUpRight
+                      className={`hidden lg:block w-5 h-5 ml-1 transition-transform duration-300 ${
+                        isHovered
+                          ? "text-primary-foreground translate-x-0.5 -translate-y-0.5"
+                          : "text-muted-foreground"
+                      }`}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <span className="block font-mono text-[11px] uppercase tracking-[0.2em] text-primary mb-1.5">
-                    [ {cert.index} / {cert.issuer} ]
+              </motion.article>
+            );
+          })}
+        </AnimatePresence>
+      </div>
+
+      {/* Directional Slide-Stacking Credential Preview Follower */}
+      <div
+        ref={followerRef}
+        aria-hidden="true"
+        className={`pointer-events-none fixed top-0 left-0 z-40 hidden lg:block w-[330px] rounded-sm overflow-hidden border border-primary/60 bg-card shadow-[0_24px_60px_rgba(0,0,0,0.72)] transition-all duration-300 ease-dk-ease ${
+          hoveredState.cert ? "opacity-100 scale-100" : "opacity-0 scale-90"
+        }`}
+        style={{ willChange: "transform" }}
+      >
+        <div className="relative aspect-[16/10] bg-black overflow-hidden">
+          <AnimatePresence initial={false} custom={hoveredState.direction}>
+            {hoveredState.cert && (
+              <motion.div
+                key={hoveredState.cert.title}
+                custom={hoveredState.direction}
+                initial={{ y: hoveredState.direction > 0 ? "100%" : "-100%" }}
+                animate={{ y: "0%" }}
+                exit={{ y: hoveredState.direction > 0 ? "-100%" : "100%" }}
+                transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0 bg-gradient-to-br from-[#191612] via-[#100f0e] to-[#231906] p-5 flex flex-col justify-between"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="w-10 h-10 rounded-sm border border-primary/45 bg-primary/15 flex items-center justify-center text-primary">
+                    <Award className="w-5 h-5" />
+                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                    {hoveredState.cert.date}
                   </span>
-                  <h3 className="font-display text-2xl md:text-3xl font-bold uppercase tracking-tight text-foreground group-hover:text-primary transition-colors">
-                    {cert.title}
-                  </h3>
-                  <p className="font-mono text-xs text-muted-foreground mt-2">{cert.date}</p>
                 </div>
-              </div>
-              <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
-            </motion.a>
-          ))}
-        </div>
 
-        {/* Relevant Courses Marquee */}
+                <div className="pb-6">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary mb-1">
+                    {hoveredState.cert.issuer} Credential
+                  </p>
+                  <p className="font-display text-2xl font-extrabold uppercase italic tracking-tight text-foreground leading-tight">
+                    {hoveredState.cert.title}
+                  </p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+          {hoveredState.cert && (
+            <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between pointer-events-none">
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">
+                [ 0{hoveredState.index + 1} • {hoveredState.cert.issuer} ]
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-sm bg-primary text-primary-foreground font-semibold">
+                Credential
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Relevant Courses Marquee (unchanged) */}
+      <div className="max-w-7xl mx-auto px-6">
         <div className="mt-16">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-mono text-xs uppercase tracking-[0.22em] text-muted-foreground">
