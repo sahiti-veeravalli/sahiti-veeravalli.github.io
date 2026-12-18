@@ -1,8 +1,10 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
-import { Award, ArrowUpRight, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { soundEngine } from "@/lib/soundEngine";
+import certCcna from "@/assets/cert-ccna.png";
+import certSap from "@/assets/cert-sap.png";
 
 type Certification = {
   title: string;
@@ -11,6 +13,7 @@ type Certification = {
   description: string;
   tags: string[];
   link: string;
+  image: string;
 };
 
 const certifications: Certification[] = [
@@ -21,7 +24,8 @@ const certifications: Certification[] = [
     description:
       "Enterprise networking, IP routing & switching, VLANs, and network security fundamentals.",
     tags: ["Routing", "Switching", "Security"],
-    link: "#",
+    link: "https://drive.google.com/file/d/1LBEQujcQrVhx10mjr7xezfZ5nEaPVhuy/view?usp=sharing",
+    image: certCcna,
   },
   {
     title: "SAP Certified Associate",
@@ -30,7 +34,8 @@ const certifications: Certification[] = [
     description:
       "Back-End Developer – ABAP Cloud architecture, enterprise data modeling, and cloud services.",
     tags: ["ABAP Cloud", "Back-End", "SAP"],
-    link: "#",
+    link: "https://drive.google.com/file/d/1UmiDjwwCQjig0o_7c4XK9r_uCTujRQ7b/view?usp=sharing",
+    image: certSap,
   },
 ];
 
@@ -319,6 +324,15 @@ const CertificationsSection = () => {
                       }`}
                     />
                   </div>
+
+                  <div className="lg:hidden mt-2 overflow-hidden rounded-sm border border-border aspect-[16/9]">
+                    <img
+                      src={cert.image}
+                      alt={cert.title}
+                      className="w-full h-full object-cover object-top bg-white"
+                      loading="lazy"
+                    />
+                  </div>
                 </div>
               </motion.article>
             );
@@ -338,33 +352,17 @@ const CertificationsSection = () => {
         <div className="relative aspect-[16/10] bg-black overflow-hidden">
           <AnimatePresence initial={false} custom={hoveredState.direction}>
             {hoveredState.cert && (
-              <motion.div
+              <motion.img
                 key={hoveredState.cert.title}
+                src={hoveredState.cert.image}
+                alt={hoveredState.cert.title}
                 custom={hoveredState.direction}
                 initial={{ y: hoveredState.direction > 0 ? "100%" : "-100%" }}
                 animate={{ y: "0%" }}
                 exit={{ y: hoveredState.direction > 0 ? "-100%" : "100%" }}
                 transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0 bg-gradient-to-br from-[#191612] via-[#100f0e] to-[#231906] p-5 flex flex-col justify-between"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="w-10 h-10 rounded-sm border border-primary/45 bg-primary/15 flex items-center justify-center text-primary">
-                    <Award className="w-5 h-5" />
-                  </div>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                    {hoveredState.cert.date}
-                  </span>
-                </div>
-
-                <div className="pb-6">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary mb-1">
-                    {hoveredState.cert.issuer} Credential
-                  </p>
-                  <p className="font-display text-2xl font-extrabold uppercase italic tracking-tight text-foreground leading-tight">
-                    {hoveredState.cert.title}
-                  </p>
-                </div>
-              </motion.div>
+                className="absolute inset-0 w-full h-full object-cover object-top bg-white"
+              />
             )}
           </AnimatePresence>
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
