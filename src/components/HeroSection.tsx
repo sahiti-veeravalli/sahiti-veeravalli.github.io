@@ -53,13 +53,12 @@ const HeroSection = () => {
       const fuseProgress = smoothstep(0.42, 0.95, k);
       const spectrum = soundEngine.getSpectrumLevels(7);
 
-      // Collapse gaps smoothly from 14px -> 0px as capsules fuse into a curtain
+      // Collapse gaps smoothly from 14px -> 0px as capsules fuse into a full-bleed curtain
       if (containerRef.current) {
-        const gapPx = (1 - fuseProgress) * (window.innerWidth < 768 ? 6 : 14);
-        const padPx = (1 - fuseProgress) * (window.innerWidth < 768 ? 16 : 48);
+        const gapPx = (1 - fuseProgress) * (window.innerWidth < 768 ? 4 : 10);
         containerRef.current.style.gap = `${gapPx.toFixed(1)}px`;
-        containerRef.current.style.paddingLeft = `${padPx.toFixed(1)}px`;
-        containerRef.current.style.paddingRight = `${padPx.toFixed(1)}px`;
+        containerRef.current.style.paddingLeft = "0px";
+        containerRef.current.style.paddingRight = "0px";
       }
 
       barRefs.current.forEach((bar, i) => {
@@ -169,25 +168,27 @@ const HeroSection = () => {
           </motion.p>
 
           <h1 className="font-display font-extrabold uppercase leading-[0.86] tracking-[-0.025em] select-none">
-            <span className="block overflow-hidden">
-              <motion.span
-                initial={{ y: "105%" }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.85, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="block text-[clamp(4.2rem,14vw,11.5rem)] text-foreground"
-              >
-                Sahiti
-              </motion.span>
-            </span>
-            <span className="block overflow-hidden">
-              <motion.span
-                initial={{ y: "105%" }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.85, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
-                className="block text-[clamp(4.2rem,14vw,11.5rem)] text-foreground"
-              >
-                Veeravalli<span className="text-primary">.</span>
-              </motion.span>
+            <span data-hero-wordmark="" className="inline-block">
+              <span className="block overflow-hidden">
+                <motion.span
+                  initial={{ y: "105%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.85, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  className="block text-[clamp(4.2rem,14vw,11.5rem)] text-foreground"
+                >
+                  Sahiti
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden">
+                <motion.span
+                  initial={{ y: "105%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.85, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
+                  className="block text-[clamp(4.2rem,14vw,11.5rem)] text-foreground"
+                >
+                  Veeravalli<span className="text-primary">.</span>
+                </motion.span>
+              </span>
             </span>
           </h1>
         </motion.div>

@@ -149,8 +149,9 @@ const ExperienceSection = () => {
             [ Hover or Click Fader ]
           </p>
         </motion.div>
+      </div>
 
-        <div className="border-t border-border/70">
+      <div className="w-full border-t border-border/70">
           {experiences.map((exp, i) => {
             const isOpen = activeIndex === i;
             return (
@@ -166,7 +167,7 @@ const ExperienceSection = () => {
                   isOpen ? "border-primary/80 bg-card/55" : "border-border/70 hover:bg-card/25"
                 }`}
               >
-                <div className="grid grid-cols-1 md:grid-cols-[200px_1fr_auto] items-start gap-3 md:gap-8 py-6 md:py-8 px-2 md:px-3">
+                <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-[200px_1fr_auto] items-start gap-3 md:gap-8 py-6 md:py-8">
                   <span className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground md:pt-2">
                     {exp.date}
                   </span>
@@ -207,7 +208,6 @@ const ExperienceSection = () => {
               </motion.div>
             );
           })}
-        </div>
       </div>
     </section>
   );

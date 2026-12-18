@@ -230,11 +230,18 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 96px;
+  scroll-padding-top: 6rem;
+}
+
+@media (min-width: 1024px) {
+  html {
+    /* Viewport-proportional root scale keeps layout & proportions consistent across browser zoom levels */
+    font-size: clamp(13.5px, 1.0417vw, 40px);
+  }
 }
 
 section[id] {
-  scroll-margin-top: 96px;
+  scroll-margin-top: 6rem;
 }
 
 ::-webkit-scrollbar {

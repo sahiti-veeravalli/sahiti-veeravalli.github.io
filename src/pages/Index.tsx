@@ -1,4 +1,5 @@
 import Navbar from "@/components/Navbar";
+import EntryPreloader from "@/components/EntryPreloader";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import ProjectsSection from "@/components/ProjectsSection";
@@ -16,6 +17,7 @@ import ScrollProgress from "@/components/ScrollProgress";
 const Index = () => {
   return (
     <div className="bg-background text-foreground min-h-screen relative noise-bg">
+      <EntryPreloader />
       <ScrollProgress />
       <CursorGlow />
       <Navbar />

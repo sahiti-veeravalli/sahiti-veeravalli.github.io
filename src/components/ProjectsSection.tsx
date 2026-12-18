@@ -184,12 +184,13 @@ const ProjectsSection = () => {
             })}
           </div>
         </motion.div>
+      </div>
 
-        <div
-          className="border-t border-border/80"
-          onMouseLeave={() => setHoveredState({ project: null, index: -1, direction: 1 })}
-        >
-          <AnimatePresence mode="popLayout">
+      <div
+        className="w-full border-t border-border/80"
+        onMouseLeave={() => setHoveredState({ project: null, index: -1, direction: 1 })}
+      >
+        <AnimatePresence mode="popLayout">
             {filtered.map((project, i) => {
               const isHovered = hoveredState.project?.title === project.title;
               const isDimmed = hoveredState.project !== null && !isHovered;
@@ -215,7 +216,7 @@ const ProjectsSection = () => {
                     }`}
                   />
 
-                  <div className="relative z-10 py-6 md:py-8 px-2 md:px-4 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center transition-transform duration-500 ease-dk-ease lg:group-hover:translate-x-2">
+                  <div className="relative z-10 max-w-7xl mx-auto px-6 py-6 md:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center transition-transform duration-500 ease-dk-ease lg:group-hover:translate-x-2">
                     <div className="lg:col-span-5 flex items-baseline gap-4 md:gap-6">
                       <span
                         className={`font-mono text-xs tracking-[0.2em] transition-colors duration-300 ${
@@ -316,7 +317,6 @@ const ProjectsSection = () => {
               );
             })}
           </AnimatePresence>
-        </div>
       </div>
 
       {/* Directional Slide-Stacking Preview Follower (dkton.at 49255.js) */}
