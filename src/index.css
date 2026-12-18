@@ -33,18 +33,6 @@
     --ring: 43 100% 50%;
 
     --radius: 0.25rem;
-
-    --glow-primary: 43 100% 50%;
-    --glow-accent: 259 100% 75%;
-
-    --sidebar-background: 0 0% 3%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 43 100% 50%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 330 5% 15%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 0 0% 18%;
-    --sidebar-ring: 43 100% 50%;
   }
 
   .light {
@@ -75,18 +63,6 @@
     --border: 30 8% 82%;
     --input: 30 8% 82%;
     --ring: 38 96% 42%;
-
-    --glow-primary: 38 96% 42%;
-    --glow-accent: 259 75% 58%;
-
-    --sidebar-background: 40 16% 94%;
-    --sidebar-foreground: 0 0% 6%;
-    --sidebar-primary: 38 96% 42%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 36 12% 90%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 30 8% 82%;
-    --sidebar-ring: 38 96% 42%;
   }
 }
 
@@ -133,20 +109,6 @@
 
   .font-serif-accent {
     font-family: 'Instrument Serif', Georgia, serif;
-  }
-
-  .text-gradient-primary {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(43 100% 56%), hsl(32 100% 52%));
-  }
-
-  .light .text-gradient-primary {
-    background-image: linear-gradient(135deg, hsl(38 96% 44%), hsl(28 92% 38%));
-  }
-
-  .text-gradient-accent {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(259 100% 75%), hsl(43 100% 55%));
   }
 
   .glow-primary {
