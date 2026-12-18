@@ -20,19 +20,28 @@ const CursorGlow = () => {
     let targetY = -200;
     let currentX = -200;
     let currentY = -200;
+    let isVisible = false;
+    let lastLabel: string | null = null;
+    let lastActive = false;
 
     const tick = () => {
-      currentX += (targetX - currentX) * 0.24;
-      currentY += (targetY - currentY) * 0.24;
+      const dx = targetX - currentX;
+      const dy = targetY - currentY;
+      const settled = Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25;
 
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
-      }
+      currentX = settled ? targetX : currentX + dx * 0.24;
+      currentY = settled ? targetY : currentY + dy * 0.24;
+
       if (chipRef.current) {
         chipRef.current.style.transform = `translate3d(${currentX + 18}px, ${currentY + 18}px, 0)`;
       }
       if (ambientRef.current) {
         ambientRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+      }
+
+      if (settled) {
+        rafId = 0;
+        return;
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -40,34 +49,58 @@ const CursorGlow = () => {
     const onMove = (e: MouseEvent) => {
       targetX = e.clientX;
       targetY = e.clientY;
-      if (!visible) setVisible(true);
+
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
+      }
+
+      if (!isVisible) {
+        isVisible = true;
+        currentX = targetX;
+        currentY = targetY;
+        setVisible(true);
+      }
+
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
 
       const target = e.target as HTMLElement | null;
       const cursorTarget = target?.closest("[data-cursor-label]") as HTMLElement | null;
       const interactive = target?.closest("a, button, [role='button']");
 
-      setLabel(cursorTarget?.getAttribute("data-cursor-label") ?? null);
-      setActive(Boolean(interactive || cursorTarget));
+      const nextLabel = cursorTarget?.getAttribute("data-cursor-label") ?? null;
+      const nextActive = Boolean(interactive || cursorTarget);
+      if (nextLabel !== lastLabel) {
+        lastLabel = nextLabel;
+        setLabel(nextLabel);
+      }
+      if (nextActive !== lastActive) {
+        lastActive = nextActive;
+        setActive(nextActive);
+      }
     };
 
     const onDown = () => setPressed(true);
     const onUp = () => setPressed(false);
-    const onLeave = () => setVisible(false);
+    const onLeave = () => {
+      isVisible = false;
+      setVisible(false);
+    };
 
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("mousedown", onDown, { passive: true });
     window.addEventListener("mouseup", onUp, { passive: true });
     document.addEventListener("mouseleave", onLeave);
-    rafId = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mousedown", onDown);
       window.removeEventListener("mouseup", onUp);
       document.removeEventListener("mouseleave", onLeave);
     };
-  }, [visible]);
+  }, []);
 
   if (!visible) return null;
 

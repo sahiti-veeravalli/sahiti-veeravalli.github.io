@@ -43,30 +43,31 @@ const LiveAudioMeter = ({ enabled, unlocked }: { enabled: boolean; unlocked: boo
   const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
-    let rafId = 0;
-    let t = 0;
+    if (!enabled) {
+      barRefs.current.forEach((bar) => {
+        if (!bar) return;
+        bar.style.transform = "scaleY(0.18)";
+        bar.style.opacity = "0.4";
+      });
+      return;
+    }
 
-    const tick = () => {
-      t += 0.08;
-      const levels = enabled && unlocked ? soundEngine.getSpectrumLevels(6) : [];
+    let t = 0;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      t += 0.25;
+      const levels = unlocked ? soundEngine.getSpectrumLevels(6) : [];
       barRefs.current.forEach((bar, i) => {
         if (!bar) return;
-        if (!enabled) {
-          bar.style.transform = "scaleY(0.18)";
-          bar.style.opacity = "0.4";
-          return;
-        }
         const live = levels[i] || 0;
         const breathe = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.4 + i * 0.9));
         const val = Math.min(1, Math.max(breathe, live * 1.35));
         bar.style.transform = `scaleY(${val.toFixed(3)})`;
         bar.style.opacity = live > 0.2 ? "1" : "0.85";
       });
-      rafId = requestAnimationFrame(tick);
-    };
+    }, 55);
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => window.clearInterval(timer);
   }, [enabled, unlocked]);
 
   return (

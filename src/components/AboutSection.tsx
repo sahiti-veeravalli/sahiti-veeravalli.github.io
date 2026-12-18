@@ -73,7 +73,7 @@ const AboutSection = () => {
         {/* Scroll-Scrubbed Expanding-Window Manifesto (dkton.at 63801.js) */}
         <h2
           ref={manifestoRef}
-          className="font-display font-bold uppercase text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.02] tracking-[-0.02em] mb-14 max-w-5xl"
+          className="relative font-display font-bold uppercase text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.02] tracking-[-0.02em] mb-14 max-w-5xl"
         >
           {manifestoTokens.map((tok, idx) => {
             const isLit = idx < litCount;

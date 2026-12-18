@@ -1,20 +1,32 @@
-import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useState, useMemo, useEffect } from "react";
+import {
+  motion,
+  useInView,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { useRef, useState, useMemo, useEffect, RefObject } from "react";
 import { toast } from "sonner";
-import { ArrowUpRight, Github, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Github, ExternalLink } from "lucide-react";
 import { soundEngine } from "@/lib/soundEngine";
 import project1 from "@/assets/project-1.jpg";
 import project2 from "@/assets/project-2.jpg";
 import project3 from "@/assets/project-3.jpg";
 import project4 from "@/assets/project-4.jpg";
 
+type CardSurface = "light" | "dark" | "stone";
+
 type Project = {
   title: string;
   category: string;
   group: "featured" | "other";
+  subtitle?: string;
   description: string;
   image: string;
   tags: string[];
+  metricValue?: string;
+  metricLabel?: string;
+  surface?: CardSurface;
   liveLink: string;
   githubLink: string;
 };
@@ -24,9 +36,14 @@ const projects: Project[] = [
     title: "Pulse Dashboard",
     category: "Web App",
     group: "featured",
-    description: "Real-time analytics dashboard with live data visualization and dark mode interface.",
+    subtitle: "Real-time analytics & telemetry interface",
+    description:
+      "Real-time analytics dashboard with live data visualization and dark mode interface.",
     image: project1,
-    tags: ["React", "D3.js", "Node.js"],
+    tags: ["Web App", "React", "D3.js", "Node.js"],
+    metricValue: "60fps",
+    metricLabel: "live chart rendering & dark UI",
+    surface: "light",
     liveLink: "#",
     githubLink: "#",
   },
@@ -34,9 +51,14 @@ const projects: Project[] = [
     title: "Luxe Commerce",
     category: "E-Commerce",
     group: "featured",
-    description: "Premium fashion e-commerce platform with AI-powered recommendations.",
+    subtitle: "AI-powered fashion e-commerce storefront",
+    description:
+      "Premium fashion e-commerce platform with AI-powered recommendations.",
     image: project2,
-    tags: ["Next.js", "Stripe", "Prisma"],
+    tags: ["E-Commerce", "Next.js", "Stripe", "Prisma"],
+    metricValue: "AI",
+    metricLabel: "smart recommendations & checkout",
+    surface: "dark",
     liveLink: "#",
     githubLink: "#",
   },
@@ -44,9 +66,14 @@ const projects: Project[] = [
     title: "TradeFlow",
     category: "FinTech",
     group: "featured",
-    description: "Advanced trading platform with real-time market data and portfolio tracking.",
+    subtitle: "Live market data & portfolio trading terminal",
+    description:
+      "Advanced trading platform with real-time market data and portfolio tracking.",
     image: project3,
-    tags: ["TypeScript", "WebSocket", "Charts"],
+    tags: ["FinTech", "TypeScript", "WebSocket", "Charts"],
+    metricValue: "<50ms",
+    metricLabel: "WebSocket stream & portfolio sync",
+    surface: "stone",
     liveLink: "#",
     githubLink: "#",
   },
@@ -54,7 +81,8 @@ const projects: Project[] = [
     title: "ConnectHub",
     category: "Social Platform",
     group: "other",
-    description: "Modern social networking app with real-time messaging and content sharing.",
+    description:
+      "Modern social networking app with real-time messaging and content sharing.",
     image: project4,
     tags: ["React Native", "Firebase", "GraphQL"],
     liveLink: "#",
@@ -62,10 +90,218 @@ const projects: Project[] = [
   },
 ];
 
+const SURFACE_STYLES: Record<
+  CardSurface,
+  {
+    card: string;
+    muted: string;
+    body: string;
+    tag: string;
+    divider: string;
+    cta: string;
+    ctaCircle: string;
+    githubBtn: string;
+  }
+> = {
+  light: {
+    card: "bg-white text-[#0e0e0e] border-[#0e0e0e]/10",
+    muted: "text-[#67635c]",
+    body: "text-[#2a2927]",
+    tag: "border-[#0e0e0e]/22 text-[#0e0e0e]",
+    divider: "border-[#0e0e0e]/12",
+    cta: "bg-[#0e0e0e] text-white hover:bg-[#2a2927]",
+    ctaCircle: "bg-white text-[#0e0e0e]",
+    githubBtn:
+      "border-[#0e0e0e]/20 text-[#0e0e0e] hover:bg-[#0e0e0e] hover:text-white",
+  },
+  dark: {
+    card: "bg-[#1a1a1c] text-white border-white/15",
+    muted: "text-white/65",
+    body: "text-white/75",
+    tag: "border-white/25 text-white",
+    divider: "border-white/15",
+    cta: "bg-white text-[#0e0e0e] hover:bg-white/90",
+    ctaCircle: "bg-[#0e0e0e] text-white",
+    githubBtn:
+      "border-white/25 text-white hover:bg-white hover:text-[#0e0e0e]",
+  },
+  stone: {
+    card: "bg-[#ece9e3] text-[#0e0e0e] border-[#0e0e0e]/12",
+    muted: "text-[#67635c]",
+    body: "text-[#2a2927]",
+    tag: "border-[#0e0e0e]/22 text-[#0e0e0e]",
+    divider: "border-[#0e0e0e]/12",
+    cta: "bg-[#0e0e0e] text-white hover:bg-[#2a2927]",
+    ctaCircle: "bg-white text-[#0e0e0e]",
+    githubBtn:
+      "border-[#0e0e0e]/20 text-[#0e0e0e] hover:bg-[#0e0e0e] hover:text-white",
+  },
+};
+
+interface FeaturedWorkCardProps {
+  project: Project;
+  index: number;
+  total: number;
+  cardRef: (el: HTMLDivElement | null) => void;
+  nextCardRef?: RefObject<HTMLDivElement | null>;
+  onAction: (e: React.MouseEvent, idx?: number) => void;
+}
+
+const FeaturedWorkCard = ({
+  project,
+  index,
+  total,
+  cardRef,
+  nextCardRef,
+  onAction,
+}: FeaturedWorkCardProps) => {
+  const surface = SURFACE_STYLES[project.surface ?? "light"];
+  const fallbackTargetRef = useRef<HTMLDivElement>(null);
+  const scrollTarget = nextCardRef ?? fallbackTargetRef;
+
+  const { scrollYProgress } = useScroll({
+    target: scrollTarget,
+    offset: ["start end", "start 96px"],
+  });
+
+  const scale = useTransform(scrollYProgress, [0, 1], [1, nextCardRef ? 0.93 : 1]);
+  const dimOpacity = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, nextCardRef ? 0.48 : 0]
+  );
+
+  return (
+    <div
+      ref={(el) => {
+        fallbackTargetRef.current = el;
+        cardRef(el);
+      }}
+      className="relative lg:sticky lg:top-24"
+      style={{ zIndex: index + 1 }}
+    >
+      <motion.article
+        initial={{ opacity: 0, y: 28 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -16 }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        style={{ scale, willChange: "transform" }}
+        onClick={(e) => onAction(e, index)}
+        data-cursor-label="VIEW PROJECT"
+        className={`group relative rounded-[20px] border overflow-hidden cursor-pointer shadow-[0_24px_60px_rgba(0,0,0,0.45)] origin-top ${surface.card}`}
+      >
+        {/* Scroll-stacking dim overlay when covered by next card */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: dimOpacity }}
+          className="hidden lg:block pointer-events-none absolute inset-0 bg-black z-20"
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[430px] lg:min-h-[470px]">
+          {/* Left Content Column */}
+          <div className="lg:col-span-6 p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-6">
+            {/* Top Meta Row */}
+            <div
+              className={`flex items-center justify-between font-mono text-xs tracking-tight tabular-nums ${surface.muted}`}
+            >
+              <span>
+                0{index + 1} / 0{total}
+              </span>
+              <span>{project.category}</span>
+            </div>
+
+            {/* Middle Title, Subtitle, Description, Pill Tags */}
+            <div>
+              <h3 className="font-sans text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.05em] leading-[0.92]">
+                {project.title}
+              </h3>
+
+              {project.subtitle && (
+                <p className={`font-mono text-xs mt-3.5 ${surface.muted}`}>
+                  {project.subtitle}
+                </p>
+              )}
+
+              <p
+                className={`font-sans text-[15px] sm:text-base leading-[1.45] tracking-[-0.015em] mt-4 max-w-[36ch] ${surface.body}`}
+              >
+                {project.description}
+              </p>
+
+              <ul className="flex flex-wrap gap-2 mt-5">
+                {project.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className={`px-3 py-1.5 rounded-full font-sans text-xs font-medium leading-none border ${surface.tag}`}
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Bottom Metric + CTA Footer */}
+            <div
+              className={`pt-5 border-t flex flex-wrap items-end justify-between gap-4 ${surface.divider}`}
+            >
+              <div>
+                <div className="font-sans text-4xl sm:text-[3rem] font-bold tracking-[-0.06em] leading-[0.85] tabular-nums text-[#ff4d1f]">
+                  {project.metricValue}
+                </div>
+                <p className={`font-mono text-xs mt-2 ${surface.muted}`}>
+                  {project.metricLabel}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => onAction(e, index)}
+                  className={`h-[42px] pl-[18px] pr-[6px] rounded-full inline-flex items-center gap-3 font-sans text-[13.5px] font-semibold tracking-[-0.014em] transition-colors duration-200 ${surface.cta}`}
+                >
+                  <span>View project</span>
+                  <span
+                    className={`relative w-[30px] h-[30px] rounded-full flex items-center justify-center overflow-hidden ${surface.ctaCircle}`}
+                  >
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 ease-dk-ease group-hover:translate-x-5" />
+                    <ArrowRight className="w-3.5 h-3.5 absolute -translate-x-5 transition-transform duration-300 ease-dk-ease group-hover:translate-x-0" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => onAction(e, index)}
+                  aria-label={`${project.title} GitHub`}
+                  className={`w-[42px] h-[42px] rounded-full border inline-flex items-center justify-center transition-colors duration-200 ${surface.githubBtn}`}
+                >
+                  <Github className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Inset Media Column (compact ~50% width) */}
+          <div className="lg:col-span-6 p-3 sm:p-3.5 lg:p-4 lg:pl-0 flex">
+            <div className="relative w-full min-h-[240px] lg:min-h-full rounded-[12px] overflow-hidden bg-black/10">
+              <img
+                src={project.image}
+                alt={project.title}
+                className="w-full h-full object-cover transition-transform duration-700 ease-dk-ease group-hover:scale-[1.03]"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </motion.article>
+    </div>
+  );
+};
+
 const ProjectsSection = () => {
   const headerRef = useRef<HTMLDivElement>(null);
   const headerInView = useInView(headerRef, { once: true, margin: "-80px" });
   const followerRef = useRef<HTMLDivElement>(null);
+
+  const cardSlotRefs = useRef<Array<RefObject<HTMLDivElement | null>>>([]);
 
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(projects.map((p) => p.category)))],
@@ -97,40 +333,75 @@ const ProjectsSection = () => {
     [filtered]
   );
 
-  // Smooth cursor-following thumbnail preview (desktop)
+  // Ensure a stable RefObject per featured slot
+  if (cardSlotRefs.current.length !== filteredFeatured.length) {
+    cardSlotRefs.current = filteredFeatured.map(
+      (_, idx) => cardSlotRefs.current[idx] ?? { current: null }
+    );
+  }
+
+  const pointerRef = useRef({ x: 0, y: 0 });
+
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const onPointer = (e: MouseEvent) => {
+      pointerRef.current.x = e.clientX;
+      pointerRef.current.y = e.clientY;
+    };
+    window.addEventListener("mousemove", onPointer, { passive: true });
+    return () => window.removeEventListener("mousemove", onPointer);
+  }, []);
+
+  // Smooth cursor-following thumbnail preview (desktop, only active while Other Projects row is hovered)
+  useEffect(() => {
+    if (typeof window === "undefined" || !hoveredState.project) return;
     if (!window.matchMedia("(hover: hover) and (min-width: 1024px)").matches) return;
 
+    const clampY = (y: number) => Math.min(Math.max(y - 120, 80), window.innerHeight - 250);
     let rafId = 0;
-    let tx = 0;
-    let ty = 0;
-    let cx = 0;
-    let cy = 0;
+    let tx = pointerRef.current.x + 28;
+    let ty = clampY(pointerRef.current.y);
+    let cx = tx;
+    let cy = ty;
+
+    if (followerRef.current) {
+      followerRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    }
 
     const tick = () => {
-      cx += (tx - cx) * 0.16;
-      cy += (ty - cy) * 0.16;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      const settled = Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25;
+      cx = settled ? tx : cx + dx * 0.16;
+      cy = settled ? ty : cy + dy * 0.16;
       if (followerRef.current) {
         followerRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      }
+      if (settled) {
+        rafId = 0;
+        return;
       }
       rafId = requestAnimationFrame(tick);
     };
 
     const onMove = (e: MouseEvent) => {
       tx = e.clientX + 28;
-      ty = Math.min(Math.max(e.clientY - 120, 80), window.innerHeight - 250);
+      ty = clampY(e.clientY);
+      if (!rafId) rafId = requestAnimationFrame(tick);
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
-    rafId = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMove);
     };
-  }, []);
+  }, [hoveredState.project]);
 
-  const handleRowEnter = (project: Project, index: number, displayIndex: number) => {
+  const handleRowEnter = (
+    project: Project,
+    index: number,
+    displayIndex: number
+  ) => {
     setHoveredState((prev) => {
       if (prev.project?.title === project.title) return prev;
       const dir = prev.index === -1 || index >= prev.index ? 1 : -1;
@@ -155,7 +426,11 @@ const ProjectsSection = () => {
     });
   };
 
-  const renderProjectRow = (project: Project, trackIndex: number, displayIndex: number) => {
+  const renderOtherProjectRow = (
+    project: Project,
+    trackIndex: number,
+    displayIndex: number
+  ) => {
     const isHovered = hoveredState.project?.title === project.title;
     const isDimmed = hoveredState.project !== null && !isHovered;
 
@@ -184,7 +459,9 @@ const ProjectsSection = () => {
           <div className="lg:col-span-5 flex items-baseline gap-4 md:gap-6">
             <span
               className={`font-mono text-xs tracking-[0.2em] transition-colors duration-300 ${
-                isHovered ? "lg:text-primary-foreground/80 text-primary" : "text-primary"
+                isHovered
+                  ? "lg:text-primary-foreground/80 text-primary"
+                  : "text-primary"
               }`}
             >
               0{displayIndex + 1}
@@ -201,7 +478,9 @@ const ProjectsSection = () => {
               </span>
               <h3
                 className={`font-display text-3xl md:text-5xl font-extrabold uppercase italic tracking-tight transition-colors duration-300 ${
-                  isHovered ? "lg:text-primary-foreground text-foreground" : "text-foreground"
+                  isHovered
+                    ? "lg:text-primary-foreground text-foreground"
+                    : "text-foreground"
                 }`}
               >
                 {project.title}
@@ -328,46 +607,71 @@ const ProjectsSection = () => {
         </motion.div>
       </div>
 
+      {/* Selected Works Sticky-Stacking Cards (ashishtewari.in style) */}
       {filteredFeatured.length > 0 && (
-        <div
-          className="w-full border-t border-border/80"
-          onMouseLeave={() =>
-            setHoveredState({ project: null, index: -1, displayIndex: 0, direction: 1 })
-          }
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredFeatured.map((project, i) => renderProjectRow(project, i, i))}
+        <div className="max-w-7xl mx-auto px-6 space-y-6 lg:space-y-8">
+          <AnimatePresence>
+            {filteredFeatured.map((project, i) => (
+              <FeaturedWorkCard
+                key={project.title}
+                project={project}
+                index={i}
+                total={filteredFeatured.length}
+                cardRef={(el) => {
+                  if (cardSlotRefs.current[i]) {
+                    (
+                      cardSlotRefs.current[i] as {
+                        current: HTMLDivElement | null;
+                      }
+                    ).current = el;
+                  }
+                }}
+                nextCardRef={
+                  i < filteredFeatured.length - 1
+                    ? cardSlotRefs.current[i + 1]
+                    : undefined
+                }
+                onAction={handleComingSoon}
+              />
+            ))}
           </AnimatePresence>
         </div>
       )}
 
+      {/* Other Projects Section (kept unchanged) */}
       {filteredOther.length > 0 && (
-        <div className={filteredFeatured.length > 0 ? "mt-16" : ""}>
+        <div className={filteredFeatured.length > 0 ? "mt-20" : ""}>
           <div className="max-w-7xl mx-auto px-6 flex items-center justify-between mb-6">
             <h3 className="font-mono text-xs uppercase tracking-[0.22em] text-muted-foreground">
               [ Other Projects ]
             </h3>
             <span className="font-mono text-[11px] text-primary">
-              0{filteredOther.length} {filteredOther.length === 1 ? "Project" : "Projects"}
+              0{filteredOther.length}{" "}
+              {filteredOther.length === 1 ? "Project" : "Projects"}
             </span>
           </div>
 
           <div
             className="w-full border-t border-border/80"
             onMouseLeave={() =>
-              setHoveredState({ project: null, index: -1, displayIndex: 0, direction: 1 })
+              setHoveredState({
+                project: null,
+                index: -1,
+                displayIndex: 0,
+                direction: 1,
+              })
             }
           >
             <AnimatePresence mode="popLayout">
               {filteredOther.map((project, i) =>
-                renderProjectRow(project, filteredFeatured.length + i, i)
+                renderOtherProjectRow(project, filteredFeatured.length + i, i)
               )}
             </AnimatePresence>
           </div>
         </div>
       )}
 
-      {/* Directional Slide-Stacking Preview Follower (dkton.at 49255.js) */}
+      {/* Directional Slide-Stacking Preview Follower (for Other Projects) */}
       <div
         ref={followerRef}
         aria-hidden="true"

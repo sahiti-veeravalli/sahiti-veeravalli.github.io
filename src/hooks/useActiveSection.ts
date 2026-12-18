@@ -2,37 +2,44 @@ import { useEffect, useState } from "react";
 
 export const useActiveSection = (sectionIds: string[]) => {
   const [active, setActive] = useState<string>(sectionIds[0] ?? "");
+  const idsKey = sectionIds.join(",");
 
   useEffect(() => {
-    const observers: IntersectionObserver[] = [];
-    const visible = new Map<string, number>();
+    const ids = idsKey.split(",").filter(Boolean);
+    if (ids.length === 0) return;
 
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            visible.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
-          });
-          let topId = sectionIds[0];
-          let topRatio = 0;
-          visible.forEach((ratio, key) => {
-            if (ratio > topRatio) {
-              topRatio = ratio;
-              topId = key;
-            }
-          });
-          if (topRatio > 0) setActive(topId);
-        },
-        { threshold: [0.15, 0.35, 0.6], rootMargin: "-80px 0px -40% 0px" }
-      );
-      observer.observe(el);
-      observers.push(observer);
-    });
+    let rafId = 0;
+    const updateActive = () => {
+      rafId = 0;
+      const anchorY = Math.min(260, window.innerHeight * 0.3);
+      let current = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= anchorY && rect.bottom > 100) {
+          current = id;
+        }
+      }
+      setActive((prev) => (prev === current ? prev : current));
+    };
 
-    return () => observers.forEach((o) => o.disconnect());
-  }, [sectionIds.join(",")]);
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateActive);
+      }
+    };
+
+    updateActive();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [idsKey]);
 
   return active;
 };

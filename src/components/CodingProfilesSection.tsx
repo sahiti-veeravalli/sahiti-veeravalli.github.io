@@ -62,15 +62,23 @@ const CodingProfilesSection = () => {
     hoveredRef.current = hoveredIdx;
   }, [hoveredIdx]);
 
-  // dkton.at 63634.js: Continuous organic sine-wave bobbing & rotation across floating cards
+  // dkton.at 63634.js: Continuous organic sine-wave bobbing & rotation (only while visible in viewport)
   useEffect(() => {
+    const container = ref.current;
+    if (!container) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
     let rafId = 0;
+    let isVisible = false;
     const start = performance.now();
 
     const tick = (now: number) => {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
+
       const t = (now - start) * 0.0011;
       const isDesktop = window.innerWidth >= 1024;
 
@@ -95,8 +103,30 @@ const CodingProfilesSection = () => {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+        if (isVisible) {
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0 }
+    );
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (

@@ -34,25 +34,24 @@ const experiences = [
 ];
 
 // dkton.at 64104.js: Real-time dancing 10-bar level meter + sliding fader cap
-const FaderControl = ({ isOpen }: { isOpen: boolean }) => {
+const FaderControl = ({ isOpen, sectionVisible }: { isOpen: boolean; sectionVisible: boolean }) => {
   const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!isOpen || !sectionVisible) {
       barRefs.current.forEach((b) => {
         if (b) {
-          b.style.transform = "scaleY(0.2)";
-          b.style.backgroundColor = "";
+          b.style.transform = isOpen ? "scaleY(0.55)" : "scaleY(0.2)";
+          b.style.backgroundColor = isOpen ? "hsl(var(--primary))" : "";
         }
       });
       return;
     }
 
-    let rafId = 0;
     let phase = Math.random() * 10;
-
-    const tick = () => {
-      phase += 0.095;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      phase += 0.35;
       const level = 0.48 + 0.16 * Math.sin(phase) + 0.12 * Math.sin(2.7 * phase) + 0.12 * Math.random();
       barRefs.current.forEach((b, idx) => {
         if (!b) return;
@@ -65,12 +64,10 @@ const FaderControl = ({ isOpen }: { isOpen: boolean }) => {
             : "hsl(var(--primary))"
           : "hsl(var(--border))";
       });
-      rafId = requestAnimationFrame(tick);
-    };
+    }, 85);
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isOpen]);
+    return () => window.clearInterval(timer);
+  }, [isOpen, sectionVisible]);
 
   return (
     <div className="flex items-center gap-3 shrink-0 pt-1 md:pt-2" aria-hidden="true">
@@ -108,7 +105,9 @@ const FaderControl = ({ isOpen }: { isOpen: boolean }) => {
 
 const ExperienceSection = () => {
   const ref = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const sectionVisible = useInView(sectionRef, { margin: "100px" });
   const [activeIndex, setActiveIndex] = useState<number | null>(0);
 
   const handleSelect = (idx: number, fromClick = false) => {
@@ -126,7 +125,7 @@ const ExperienceSection = () => {
   };
 
   return (
-    <section id="experience" className="relative overflow-hidden">
+    <section id="experience" ref={sectionRef} className="relative overflow-hidden">
       <div ref={ref} className="max-w-7xl mx-auto px-6 relative">
         <motion.div
           initial={{ opacity: 0, y: 28 }}
@@ -203,7 +202,7 @@ const ExperienceSection = () => {
                     </AnimatePresence>
                   </div>
 
-                  <FaderControl isOpen={isOpen} />
+                  <FaderControl isOpen={isOpen} sectionVisible={sectionVisible} />
                 </div>
               </motion.div>
             );

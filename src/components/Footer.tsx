@@ -26,11 +26,16 @@ const Footer = () => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    let width = 0;
+    let height = 0;
+
     const resize = () => {
       const rect = stage.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
@@ -39,34 +44,40 @@ const Footer = () => {
 
     let rafId = 0;
     let t = 0;
+    let isVisible = false;
+    let hadDots = false;
 
     const tick = () => {
-      t += 0.05;
-      const rect = stage.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
-
-      // Draw & decay harmonic amber trail particles
-      const nextDots: TrailDot[] = [];
-      for (const dot of dotsRef.current) {
-        dot.x += dot.vx;
-        dot.y += dot.vy;
-        dot.life -= 0.025;
-        if (dot.life > 0.02) {
-          nextDots.push(dot);
-          const alpha = dot.life * 0.65;
-          const grad = ctx.createRadialGradient(dot.x, dot.y, 0, dot.x, dot.y, dot.r * 2.2);
-          grad.addColorStop(0, `rgba(255, 184, 0, ${alpha.toFixed(3)})`);
-          grad.addColorStop(0.55, `rgba(255, 149, 0, ${(alpha * 0.45).toFixed(3)})`);
-          grad.addColorStop(1, "rgba(255, 184, 0, 0)");
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(dot.x, dot.y, dot.r * 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
       }
-      dotsRef.current = nextDots;
 
-      // Update giant wordmark 4-bar equalizer
+      t += 0.05;
+      if (dotsRef.current.length > 0 || hadDots) {
+        ctx.clearRect(0, 0, width, height);
+        const nextDots: TrailDot[] = [];
+        for (const dot of dotsRef.current) {
+          dot.x += dot.vx;
+          dot.y += dot.vy;
+          dot.life -= 0.025;
+          if (dot.life > 0.02) {
+            nextDots.push(dot);
+            const alpha = dot.life * 0.65;
+            const grad = ctx.createRadialGradient(dot.x, dot.y, 0, dot.x, dot.y, dot.r * 2.2);
+            grad.addColorStop(0, `rgba(255, 184, 0, ${alpha.toFixed(3)})`);
+            grad.addColorStop(0.55, `rgba(255, 149, 0, ${(alpha * 0.45).toFixed(3)})`);
+            grad.addColorStop(1, "rgba(255, 184, 0, 0)");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(dot.x, dot.y, dot.r * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        dotsRef.current = nextDots;
+        hadDots = nextDots.length > 0;
+      }
+
       const spec = soundEngine.getSpectrumLevels(4);
       const baseHeights = [0.52, 0.92, 0.7, 0.42];
       wordBarRefs.current.forEach((bar, i) => {
@@ -80,9 +91,29 @@ const Footer = () => {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    const startLoop = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+        if (isVisible) {
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0 }
+    );
+    observer.observe(stage);
+
     return () => {
-      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       soundEngine.stopCursorSynth();
     };

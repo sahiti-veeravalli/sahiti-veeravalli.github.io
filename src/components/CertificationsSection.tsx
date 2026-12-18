@@ -125,38 +125,62 @@ const CertificationsSection = () => {
     [activeIssuer]
   );
 
-  // Smooth cursor-following credential preview (desktop)
+  const pointerRef = useRef({ x: 0, y: 0 });
+
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const onPointer = (e: MouseEvent) => {
+      pointerRef.current.x = e.clientX;
+      pointerRef.current.y = e.clientY;
+    };
+    window.addEventListener("mousemove", onPointer, { passive: true });
+    return () => window.removeEventListener("mousemove", onPointer);
+  }, []);
+
+  // Smooth cursor-following credential preview (desktop, only active while hovered)
+  useEffect(() => {
+    if (typeof window === "undefined" || !hoveredState.cert) return;
     if (!window.matchMedia("(hover: hover) and (min-width: 1024px)").matches) return;
 
+    const clampY = (y: number) => Math.min(Math.max(y - 120, 80), window.innerHeight - 250);
     let rafId = 0;
-    let tx = 0;
-    let ty = 0;
-    let cx = 0;
-    let cy = 0;
+    let tx = pointerRef.current.x + 28;
+    let ty = clampY(pointerRef.current.y);
+    let cx = tx;
+    let cy = ty;
+
+    if (followerRef.current) {
+      followerRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    }
 
     const tick = () => {
-      cx += (tx - cx) * 0.16;
-      cy += (ty - cy) * 0.16;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      const settled = Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25;
+      cx = settled ? tx : cx + dx * 0.16;
+      cy = settled ? ty : cy + dy * 0.16;
       if (followerRef.current) {
         followerRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      }
+      if (settled) {
+        rafId = 0;
+        return;
       }
       rafId = requestAnimationFrame(tick);
     };
 
     const onMove = (e: MouseEvent) => {
       tx = e.clientX + 28;
-      ty = Math.min(Math.max(e.clientY - 120, 80), window.innerHeight - 250);
+      ty = clampY(e.clientY);
+      if (!rafId) rafId = requestAnimationFrame(tick);
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
-    rafId = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMove);
     };
-  }, []);
+  }, [hoveredState.cert]);
 
   const handleRowEnter = (cert: Certification, index: number) => {
     setHoveredState((prev) => {

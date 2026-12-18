@@ -36,11 +36,16 @@ const HeroSection = () => {
     return () => unsub();
   }, [scrollYProgress]);
 
-  // Real-time dkton.at 64689.js capsule morph + live audio spectrum animation
+  // Real-time dkton.at 64689.js capsule morph + live audio spectrum animation (GPU-composited & paused off-screen)
   useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let rafId = 0;
     let t = 0;
+    let isVisible = true;
+    let prevFuse = -1;
 
     const smoothstep = (edge0: number, edge1: number, x: number) => {
       const n = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -48,18 +53,26 @@ const HeroSection = () => {
     };
 
     const tick = () => {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
+
       t += 0.025;
       const k = Math.max(0, Math.min(1, scrollProgressRef.current * 1.45));
       const fuseProgress = smoothstep(0.42, 0.95, k);
       const spectrum = soundEngine.getSpectrumLevels(7);
+      const fuseChanged = Math.abs(fuseProgress - prevFuse) > 0.004;
 
-      // Collapse gaps smoothly from 14px -> 0px as capsules fuse into a full-bleed curtain
-      if (containerRef.current) {
-        const gapPx = (1 - fuseProgress) * (window.innerWidth < 768 ? 4 : 10);
-        containerRef.current.style.gap = `${gapPx.toFixed(1)}px`;
-        containerRef.current.style.paddingLeft = "0px";
-        containerRef.current.style.paddingRight = "0px";
+      if (fuseChanged) {
+        prevFuse = fuseProgress;
+        if (containerRef.current) {
+          const gapPx = (1 - fuseProgress) * (window.innerWidth < 768 ? 4 : 10);
+          containerRef.current.style.gap = `${gapPx.toFixed(1)}px`;
+        }
       }
+
+      const radiusPx = Math.round((1 - fuseProgress) * 999);
 
       barRefs.current.forEach((bar, i) => {
         if (!bar) return;
@@ -68,25 +81,53 @@ const HeroSection = () => {
         const idleWave = reduced ? 0 : 0.07 * Math.sin(t * 1.4 + i * 1.3);
         const stretch = smoothstep(col.stagger, Math.min(1, col.stagger + 0.65), k);
 
-        // Height morphs from dancing capsule -> full viewport height (105%)
         const heightRatio = Math.min(
           1.05,
           col.baseHeight + idleWave + liveAudio * 0.28 + stretch * (1.05 - col.baseHeight)
         );
-        // Border radius morphs from full pill (999px) -> sharp 0px curtain
-        const radiusPx = Math.round((1 - fuseProgress) * 999);
         const opacity = 0.22 + liveAudio * 0.26 + stretch * 0.25 - fuseProgress * 0.22;
 
-        bar.style.height = `${(heightRatio * 100).toFixed(1)}%`;
-        bar.style.borderRadius = `${radiusPx}px`;
+        bar.style.transform = `scaleY(${heightRatio.toFixed(3)})`;
+        if (fuseChanged) {
+          bar.style.borderRadius = `${radiusPx}px`;
+        }
         bar.style.opacity = `${Math.max(0.14, Math.min(0.62, opacity)).toFixed(3)}`;
       });
 
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+        if (isVisible) {
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0 }
+    );
+    observer.observe(stage);
+
+    const onVisibility = () => {
+      if (!document.hidden) startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    startLoop();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
@@ -109,14 +150,14 @@ const HeroSection = () => {
                 soundEngine.playCardNote(idx);
               }}
               onMouseLeave={() => setHoveredBar(null)}
-              className="pointer-events-auto relative flex-1 transition-[filter] duration-300 cursor-crosshair"
+              className="pointer-events-auto relative flex-1 h-full origin-bottom transition-[filter] duration-300 cursor-crosshair"
               style={{
                 background: `linear-gradient(180deg, ${col.start} 0%, ${col.end} 75%, transparent 100%)`,
                 filter:
                   hoveredBar === idx
-                    ? "blur(24px) brightness(1.35)"
-                    : "blur(42px) saturate(1.15)",
-                willChange: "height, border-radius, opacity",
+                    ? "blur(20px) brightness(1.3)"
+                    : "blur(28px) saturate(1.12)",
+                willChange: "transform, opacity",
               }}
             />
           ))}
