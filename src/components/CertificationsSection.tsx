@@ -38,7 +38,7 @@ const certifications: Certification[] = [
     tags: ["ABAP Cloud", "Back-End", "SAP"],
     link: "https://drive.google.com/file/d/1UmiDjwwCQjig0o_7c4XK9r_uCTujRQ7b/view?usp=sharing",
     image: certSap,
-    badgeColor: "text-amber-300",
+    badgeColor: "text-rose-300",
   },
 ];
 
@@ -211,7 +211,7 @@ const CertificationsSection = () => {
       style: {
         borderRadius: "4px",
         background: "#141213",
-        border: "1px solid hsl(43 100% 50% / 0.45)",
+        border: "1px solid hsl(341 96% 28% / 0.65)",
         color: "#ffffff",
       },
     });

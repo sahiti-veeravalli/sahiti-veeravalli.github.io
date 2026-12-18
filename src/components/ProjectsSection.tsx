@@ -101,6 +101,7 @@ const SURFACE_STYLES: Record<
     cta: string;
     ctaCircle: string;
     githubBtn: string;
+    metric: string;
   }
 > = {
   light: {
@@ -113,6 +114,7 @@ const SURFACE_STYLES: Record<
     ctaCircle: "bg-white text-[#0e0e0e]",
     githubBtn:
       "border-[#0e0e0e]/20 text-[#0e0e0e] hover:bg-[#0e0e0e] hover:text-white",
+    metric: "text-[#5c021e]",
   },
   dark: {
     card: "bg-[#1a1a1c] text-white border-white/15",
@@ -124,6 +126,7 @@ const SURFACE_STYLES: Record<
     ctaCircle: "bg-[#0e0e0e] text-white",
     githubBtn:
       "border-white/25 text-white hover:bg-white hover:text-[#0e0e0e]",
+    metric: "text-[#c92a5b]",
   },
   stone: {
     card: "bg-[#ece9e3] text-[#0e0e0e] border-[#0e0e0e]/12",
@@ -135,6 +138,7 @@ const SURFACE_STYLES: Record<
     ctaCircle: "bg-white text-[#0e0e0e]",
     githubBtn:
       "border-[#0e0e0e]/20 text-[#0e0e0e] hover:bg-[#0e0e0e] hover:text-white",
+    metric: "text-[#5c021e]",
   },
 };
 
@@ -245,7 +249,7 @@ const FeaturedWorkCard = ({
               className={`pt-5 border-t flex flex-wrap items-end justify-between gap-4 ${surface.divider}`}
             >
               <div>
-                <div className="font-sans text-4xl sm:text-[3rem] font-bold tracking-[-0.06em] leading-[0.85] tabular-nums text-[#ff4d1f]">
+                <div className={`font-sans text-4xl sm:text-[3rem] font-bold tracking-[-0.06em] leading-[0.85] tabular-nums ${surface.metric}`}>
                   {project.metricValue}
                 </div>
                 <p className={`font-mono text-xs mt-2 ${surface.muted}`}>
@@ -420,7 +424,7 @@ const ProjectsSection = () => {
       style: {
         borderRadius: "4px",
         background: "#141213",
-        border: "1px solid hsl(43 100% 50% / 0.45)",
+        border: "1px solid hsl(341 96% 28% / 0.65)",
         color: "#ffffff",
       },
     });

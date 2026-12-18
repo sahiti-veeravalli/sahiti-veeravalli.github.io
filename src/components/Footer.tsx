@@ -65,9 +65,9 @@ const Footer = () => {
             nextDots.push(dot);
             const alpha = dot.life * 0.65;
             const grad = ctx.createRadialGradient(dot.x, dot.y, 0, dot.x, dot.y, dot.r * 2.2);
-            grad.addColorStop(0, `rgba(255, 184, 0, ${alpha.toFixed(3)})`);
-            grad.addColorStop(0.55, `rgba(255, 149, 0, ${(alpha * 0.45).toFixed(3)})`);
-            grad.addColorStop(1, "rgba(255, 184, 0, 0)");
+            grad.addColorStop(0, `rgba(140, 8, 49, ${alpha.toFixed(3)})`);
+            grad.addColorStop(0.55, `rgba(92, 2, 30, ${(alpha * 0.55).toFixed(3)})`);
+            grad.addColorStop(1, "rgba(92, 2, 30, 0)");
             ctx.fillStyle = grad;
             ctx.beginPath();
             ctx.arc(dot.x, dot.y, dot.r * 2.2, 0, Math.PI * 2);

@@ -10,13 +10,13 @@ const manifestoTokens: Token[] = [
   { type: "word", text: "Passionate" },
   { type: "word", text: "about" },
   { type: "word", text: "building", accent: true },
-  { type: "window", label: "JAVA • API", gradient: "linear-gradient(135deg, #ffb800, #ff6e00)" },
+  { type: "window", label: "JAVA • API", gradient: "linear-gradient(135deg, #8c0831, #5c021e)" },
   { type: "word", text: "products", accent: true },
   { type: "word", text: "where" },
   { type: "word", text: "engineering" },
   { type: "word", text: "precision" },
   { type: "word", text: "meets" },
-  { type: "window", label: "AI • DESIGN", gradient: "linear-gradient(135deg, #a67eff, #ffb800)" },
+  { type: "window", label: "AI • DESIGN", gradient: "linear-gradient(135deg, #a67eff, #5c021e)" },
   { type: "word", text: "bold" },
   { type: "word", text: "creativity.", accent: true },
 ];
@@ -94,7 +94,7 @@ const AboutSection = () => {
                     boxShadow: isLit ? "0 0 28px -6px hsl(var(--primary) / 0.55)" : "none",
                   }}
                 >
-                  <span className="font-mono text-[10px] md:text-xs font-bold tracking-[0.18em] text-black whitespace-nowrap px-2">
+                  <span className="font-mono text-[10px] md:text-xs font-bold tracking-[0.18em] text-white whitespace-nowrap px-2">
                     {tok.label}
                   </span>
                 </span>

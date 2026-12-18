@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { soundEngine } from "@/lib/soundEngine";
 
 const pulseColumns = [
-  { start: "#ffb800", end: "#ff9500", baseHeight: 0.44, stagger: 0.14 },
-  { start: "#ff9500", end: "#ff6e00", baseHeight: 0.62, stagger: 0.06 },
-  { start: "#ffe6bd", end: "#ffb800", baseHeight: 0.78, stagger: 0.22 },
-  { start: "#ffb800", end: "#ff7b00", baseHeight: 0.88, stagger: 0.0 },
-  { start: "#ffe6bd", end: "#ff9500", baseHeight: 0.72, stagger: 0.18 },
-  { start: "#ff9500", end: "#ffb800", baseHeight: 0.56, stagger: 0.1 },
-  { start: "#ffb800", end: "#ff6e00", baseHeight: 0.4, stagger: 0.26 },
+  { start: "#8c0831", end: "#5c021e", baseHeight: 0.44, stagger: 0.14 },
+  { start: "#a81040", end: "#5c021e", baseHeight: 0.62, stagger: 0.06 },
+  { start: "#d63668", end: "#7a0529", baseHeight: 0.78, stagger: 0.22 },
+  { start: "#9e0b38", end: "#5c021e", baseHeight: 0.88, stagger: 0.0 },
+  { start: "#d63668", end: "#8c0831", baseHeight: 0.72, stagger: 0.18 },
+  { start: "#a81040", end: "#5c021e", baseHeight: 0.56, stagger: 0.1 },
+  { start: "#8c0831", end: "#5c021e", baseHeight: 0.4, stagger: 0.26 },
 ];
 
 const HeroSection = () => {

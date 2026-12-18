@@ -13,8 +13,8 @@
     --popover: 330 6% 7%;
     --popover-foreground: 0 0% 100%;
 
-    --primary: 43 100% 50%;
-    --primary-foreground: 0 0% 0%;
+    --primary: 341 74% 48%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 330 5% 15%;
     --secondary-foreground: 0 0% 96%;
@@ -30,7 +30,7 @@
 
     --border: 0 0% 18%;
     --input: 0 0% 18%;
-    --ring: 43 100% 50%;
+    --ring: 341 74% 48%;
 
     --radius: 0.25rem;
   }
@@ -45,7 +45,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 6%;
 
-    --primary: 38 96% 42%;
+    --primary: 341 96% 18%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 36 12% 90%;
@@ -62,7 +62,7 @@
 
     --border: 30 8% 82%;
     --input: 30 8% 82%;
-    --ring: 38 96% 42%;
+    --ring: 341 96% 18%;
   }
 }
 
@@ -77,23 +77,29 @@
     text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: 'Barlow Condensed', system-ui, sans-serif;
     letter-spacing: -0.015em;
   }
 
-  code, pre {
+  code,
+  pre {
     font-family: 'Geist Mono', monospace;
   }
 
   ::selection {
-    background-color: hsl(43 100% 50% / 0.25);
-    color: hsl(43 100% 55%);
+    background-color: hsl(341 74% 48% / 0.3);
+    color: hsl(341 85% 74%);
   }
 
   .light ::selection {
-    background-color: hsl(38 96% 42% / 0.2);
-    color: hsl(38 96% 30%);
+    background-color: hsl(341 96% 18% / 0.18);
+    color: hsl(341 96% 18%);
   }
 }
 
@@ -112,11 +118,11 @@
   }
 
   .glow-primary {
-    box-shadow: 0 0 40px -12px hsl(43 100% 50% / 0.45);
+    box-shadow: 0 0 40px -12px hsl(341 74% 48% / 0.55);
   }
 
   .light .glow-primary {
-    box-shadow: 0 0 32px -12px hsl(38 96% 42% / 0.35);
+    box-shadow: 0 0 32px -12px hsl(341 96% 18% / 0.35);
   }
 
   .bg-dk-grid {
@@ -124,19 +130,17 @@
       to right,
       transparent 0,
       transparent calc(25% - 1px),
-      hsl(43 100% 50% / 0.1) calc(25% - 1px),
-      hsl(43 100% 50% / 0.1) 25%
+      hsl(341 74% 48% / 0.14) calc(25% - 1px),
+      hsl(341 74% 48% / 0.14) 25%
     );
   }
 
   .light .bg-dk-grid {
-    background-image: repeating-linear-gradient(
-      to right,
-      transparent 0,
-      transparent calc(25% - 1px),
-      hsl(38 96% 42% / 0.12) calc(25% - 1px),
-      hsl(38 96% 42% / 0.12) 25%
-    );
+    background-image: repeating-linear-gradient(to right,
+        transparent 0,
+        transparent calc(25% - 1px),
+        hsl(341 96% 18% / 0.12) calc(25% - 1px),
+        hsl(341 96% 18% / 0.12) 25%);
   }
 
   /* Rolling dual-line editorial hover text (dkton.at signature) */
@@ -161,14 +165,14 @@
   }
 
   .group:hover .dk-roll-line:not(.is-hover),
-  a:hover > .dk-roll .dk-roll-line:not(.is-hover),
-  button:hover > .dk-roll .dk-roll-line:not(.is-hover) {
+  a:hover>.dk-roll .dk-roll-line:not(.is-hover),
+  button:hover>.dk-roll .dk-roll-line:not(.is-hover) {
     transform: translateY(-115%);
   }
 
   .group:hover .dk-roll-line.is-hover,
-  a:hover > .dk-roll .dk-roll-line.is-hover,
-  button:hover > .dk-roll .dk-roll-line.is-hover {
+  a:hover>.dk-roll .dk-roll-line.is-hover,
+  button:hover>.dk-roll .dk-roll-line.is-hover {
     transform: translateY(0);
   }
 

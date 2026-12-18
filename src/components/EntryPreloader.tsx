@@ -239,14 +239,15 @@ const EntryPreloader = () => {
       if (dotRef.current) {
         const dotBlend = clamp01((mp - 0.25) / 0.45);
         if (themeRef.current === "light") {
-          const r = Math.round(255 - (255 - 209) * dotBlend);
-          const g = Math.round(255 - (255 - 134) * dotBlend);
-          const b = Math.round(255 - 255 * dotBlend);
+          const r = Math.round(255 - (255 - 92) * dotBlend);
+          const g = Math.round(255 - (255 - 2) * dotBlend);
+          const b = Math.round(255 - (255 - 30) * dotBlend);
           dotRef.current.style.color = `rgb(${r}, ${g}, ${b})`;
         } else {
-          const g = Math.round(255 - (255 - 184) * dotBlend);
-          const b = Math.round(255 - 255 * dotBlend);
-          dotRef.current.style.color = `rgb(255, ${g}, ${b})`;
+          const r = Math.round(255 - (255 - 213) * dotBlend);
+          const g = Math.round(255 - (255 - 32) * dotBlend);
+          const b = Math.round(255 - (255 - 89) * dotBlend);
+          dotRef.current.style.color = `rgb(${r}, ${g}, ${b})`;
         }
       }
 
@@ -378,9 +379,8 @@ const EntryPreloader = () => {
       </div>
 
       <div
-        className={`fixed bottom-6 left-6 right-6 flex items-end justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-white/60 transition-opacity duration-300 ${
-          isMorph ? "opacity-0" : "opacity-100"
-        }`}
+        className={`fixed bottom-6 left-6 right-6 flex items-end justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-white/60 transition-opacity duration-300 ${isMorph ? "opacity-0" : "opacity-100"
+          }`}
       >
         <div className="flex items-center gap-3">
           <span ref={percentRef} className="text-white font-semibold tabular-nums">
@@ -392,9 +392,8 @@ const EntryPreloader = () => {
       </div>
 
       <div
-        className={`fixed bottom-0 left-0 right-0 h-[2px] bg-white/10 transition-opacity duration-300 ${
-          isMorph ? "opacity-0" : "opacity-100"
-        }`}
+        className={`fixed bottom-0 left-0 right-0 h-[2px] bg-white/10 transition-opacity duration-300 ${isMorph ? "opacity-0" : "opacity-100"
+          }`}
       >
         <div
           ref={barRef}
