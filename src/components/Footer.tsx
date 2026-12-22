@@ -2,50 +2,18 @@ import { useEffect, useRef } from "react";
 import { resumeRequestMailUrl } from "./Navbar";
 import { soundEngine } from "@/lib/soundEngine";
 
-type TrailDot = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  life: number;
-};
-
 const Footer = () => {
   const stageRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const wordBarRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const lastMouseRef = useRef<{ x: number; y: number } | null>(null);
-  const dotsRef = useRef<TrailDot[]>([]);
 
-  // Reactive 4-bar equalizer in SAHITI [||||] VEERAVALLI. + glowing cursor trail canvas
+  // Reactive 4-bar equalizer in SAHITI [||||] VEERAVALLI.
   useEffect(() => {
-    const canvas = canvasRef.current;
     const stage = stageRef.current;
-    if (!canvas || !stage) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let width = 0;
-    let height = 0;
-
-    const resize = () => {
-      const rect = stage.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-    window.addEventListener("resize", resize);
+    if (!stage) return;
 
     let rafId = 0;
     let t = 0;
     let isVisible = false;
-    let hadDots = false;
 
     const tick = () => {
       if (!isVisible || document.hidden) {
@@ -54,30 +22,6 @@ const Footer = () => {
       }
 
       t += 0.05;
-      if (dotsRef.current.length > 0 || hadDots) {
-        ctx.clearRect(0, 0, width, height);
-        const nextDots: TrailDot[] = [];
-        for (const dot of dotsRef.current) {
-          dot.x += dot.vx;
-          dot.y += dot.vy;
-          dot.life -= 0.025;
-          if (dot.life > 0.02) {
-            nextDots.push(dot);
-            const alpha = dot.life * 0.65;
-            const grad = ctx.createRadialGradient(dot.x, dot.y, 0, dot.x, dot.y, dot.r * 2.2);
-            grad.addColorStop(0, `rgba(140, 8, 49, ${alpha.toFixed(3)})`);
-            grad.addColorStop(0.55, `rgba(92, 2, 30, ${(alpha * 0.55).toFixed(3)})`);
-            grad.addColorStop(1, "rgba(92, 2, 30, 0)");
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(dot.x, dot.y, dot.r * 2.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-        dotsRef.current = nextDots;
-        hadDots = nextDots.length > 0;
-      }
-
       const spec = soundEngine.getSpectrumLevels(4);
       const baseHeights = [0.52, 0.92, 0.7, 0.42];
       wordBarRefs.current.forEach((bar, i) => {
@@ -114,73 +58,16 @@ const Footer = () => {
     return () => {
       observer.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
-      soundEngine.stopCursorSynth();
     };
   }, []);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    let speed = 6;
-    if (lastMouseRef.current) {
-      const dx = x - lastMouseRef.current.x;
-      const dy = y - lastMouseRef.current.y;
-      speed = Math.hypot(dx, dy);
-    }
-    lastMouseRef.current = { x, y };
-
-    const normX = x / Math.max(1, rect.width);
-    soundEngine.updateCursorSynth(normX, speed);
-
-    dotsRef.current.push({
-      x,
-      y,
-      vx: (Math.random() - 0.5) * 0.8,
-      vy: -0.4 - Math.random() * 0.8,
-      r: Math.min(28, 10 + speed * 0.45),
-      life: 1,
-    });
-    if (dotsRef.current.length > 48) {
-      dotsRef.current.shift();
-    }
-  };
-
-  const handleMouseLeave = () => {
-    lastMouseRef.current = null;
-    soundEngine.stopCursorSynth();
-  };
 
   return (
     <footer
       id="bottom"
       ref={stageRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      data-cursor-label="SYNTH PAD"
       className="relative border-t border-border/80 bg-card/40 bg-dk-grid overflow-hidden"
     >
-      {/* Interactive Cursor-Trail Synth Canvas (dkton.at 63631.js) */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full z-0"
-      />
-
       <div className="relative z-10 max-w-7xl mx-auto px-6 pt-14 pb-8">
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-border/40">
-          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary">
-            [ Interactive Synth Stage ]
-          </span>
-          <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-            Glide cursor to play ambient harmonics
-          </span>
-        </div>
-
         {/* 4-column architectural metadata grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-16 border-b border-border/60 font-mono text-xs">
           <div className="space-y-2">

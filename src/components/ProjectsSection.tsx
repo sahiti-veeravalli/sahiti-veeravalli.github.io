@@ -9,9 +9,9 @@ import { useRef, useState, useMemo, useEffect, RefObject } from "react";
 import { toast } from "sonner";
 import { ArrowUpRight, ArrowRight, Github, ExternalLink } from "lucide-react";
 import { soundEngine } from "@/lib/soundEngine";
-import project1 from "@/assets/project-1.jpg";
-import project2 from "@/assets/project-2.jpg";
-import project3 from "@/assets/project-3.jpg";
+import projectDisputeShield from "@/assets/project-disputeshield.png";
+import projectFinClear from "@/assets/project-finclear.png";
+import projectTinyAI from "@/assets/project-tinyai.png";
 import project4 from "@/assets/project-4.jpg";
 
 type CardSurface = "light" | "dark" | "stone";
@@ -23,6 +23,7 @@ type Project = {
   subtitle?: string;
   description: string;
   image: string;
+  imageClassName?: string;
   tags: string[];
   metricValue?: string;
   metricLabel?: string;
@@ -33,49 +34,52 @@ type Project = {
 
 const projects: Project[] = [
   {
-    title: "Pulse Dashboard",
-    category: "Web App",
-    group: "featured",
-    subtitle: "Real-time analytics & telemetry interface",
-    description:
-      "Real-time analytics dashboard with live data visualization and dark mode interface.",
-    image: project1,
-    tags: ["Web App", "React", "D3.js", "Node.js"],
-    metricValue: "60fps",
-    metricLabel: "live chart rendering & dark UI",
-    surface: "light",
-    liveLink: "#",
-    githubLink: "#",
-  },
-  {
-    title: "Luxe Commerce",
-    category: "E-Commerce",
-    group: "featured",
-    subtitle: "AI-powered fashion e-commerce storefront",
-    description:
-      "Premium fashion e-commerce platform with AI-powered recommendations.",
-    image: project2,
-    tags: ["E-Commerce", "Next.js", "Stripe", "Prisma"],
-    metricValue: "AI",
-    metricLabel: "smart recommendations & checkout",
-    surface: "dark",
-    liveLink: "#",
-    githubLink: "#",
-  },
-  {
-    title: "TradeFlow",
+    title: "Disputr AI",
     category: "FinTech",
     group: "featured",
-    subtitle: "Live market data & portfolio trading terminal",
+    subtitle: "AI-powered chargeback defense & evidence intelligence",
     description:
-      "Advanced trading platform with real-time market data and portfolio tracking.",
-    image: project3,
-    tags: ["FinTech", "TypeScript", "WebSocket", "Charts"],
-    metricValue: "<50ms",
-    metricLabel: "WebSocket stream & portfolio sync",
+      "Investigates payment chargebacks, ranks merchant evidence with rule-engine and explainable ML scoring, flags gaps, and builds review-ready defense packets.",
+    image: projectDisputeShield,
+    imageClassName: "object-center",
+    tags: ["Java 21", "Spring Boot", "React", "TypeScript", "Docker"],
+    metricValue: "83.3%",
+    metricLabel: "ML recall on synthetic dispute cases",
+    surface: "light",
+    liveLink: "https://dispute-sheild.vercel.app",
+    githubLink: "https://github.com/sahiti-veeravalli/DisputeSheild",
+  },
+  {
+    title: "FinClear",
+    category: "FinTech",
+    group: "featured",
+    subtitle: "CashOps command center for modern payments",
+    description:
+      "Centralizes reconciliation exceptions, enforces idempotent payments with pessimistic locking, and records every action in a ledger, audit log, and outbox.",
+    image: projectFinClear,
+    imageClassName: "object-top",
+    tags: ["Java 17", "Spring Boot", "React", "MySQL", "Kafka"],
+    metricValue: "ACID",
+    metricLabel: "idempotent, locked double-entry ledger",
+    surface: "dark",
+    liveLink: "https://fin-clear-eta.vercel.app",
+    githubLink: "https://github.com/sahiti-veeravalli/FinClear",
+  },
+  {
+    title: "TinyAI",
+    category: "AI Research",
+    group: "featured",
+    subtitle: "Quantization, pruning & distillation for edge ML",
+    description:
+      "Compresses tabular PyTorch and scikit-learn models via distillation, pruning, and INT8 quantization into verified ONNX edge packages with FastAPI inference.",
+    image: projectTinyAI,
+    imageClassName: "object-left-top",
+    tags: ["Python", "Next.js", "PyTorch", "ONNX", "FastAPI"],
+    metricValue: "48.5×",
+    metricLabel: "raw size reduction vs B0 teacher",
     surface: "stone",
-    liveLink: "#",
-    githubLink: "#",
+    liveLink: "https://tiny-ai-alpha.vercel.app/",
+    githubLink: "https://github.com/sahiti-veeravalli/TinyAI",
   },
   {
     title: "ConnectHub",
@@ -175,6 +179,25 @@ const FeaturedWorkCard = ({
     [0, nextCardRef ? 0.48 : 0]
   );
 
+  const hasLiveLink = Boolean(project.liveLink && project.liveLink !== "#");
+  const hasGithubLink = Boolean(project.githubLink && project.githubLink !== "#");
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    if (hasLiveLink) {
+      e.stopPropagation();
+      soundEngine.playButtonPress(index);
+      window.open(project.liveLink, "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (hasGithubLink) {
+      e.stopPropagation();
+      soundEngine.playButtonPress(index);
+      window.open(project.githubLink, "_blank", "noopener,noreferrer");
+      return;
+    }
+    onAction(e, index);
+  };
+
   return (
     <div
       ref={(el) => {
@@ -190,7 +213,7 @@ const FeaturedWorkCard = ({
         exit={{ opacity: 0, y: -16 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         style={{ scale, willChange: "transform" }}
-        onClick={(e) => onAction(e, index)}
+        onClick={handleCardClick}
         data-cursor-label="VIEW PROJECT"
         className={`group relative rounded-[20px] border overflow-hidden cursor-pointer shadow-[0_24px_60px_rgba(0,0,0,0.45)] origin-top ${surface.card}`}
       >
@@ -258,27 +281,64 @@ const FeaturedWorkCard = ({
               </div>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={(e) => onAction(e, index)}
-                  className={`h-[42px] pl-[18px] pr-[6px] rounded-full inline-flex items-center gap-3 font-sans text-[13.5px] font-semibold tracking-[-0.014em] transition-colors duration-200 ${surface.cta}`}
-                >
-                  <span>View project</span>
-                  <span
-                    className={`relative w-[30px] h-[30px] rounded-full flex items-center justify-center overflow-hidden ${surface.ctaCircle}`}
+                {hasLiveLink ? (
+                  <a
+                    href={project.liveLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      soundEngine.playButtonPress(index);
+                    }}
+                    className={`h-[42px] pl-[18px] pr-[6px] rounded-full inline-flex items-center gap-3 font-sans text-[13.5px] font-semibold tracking-[-0.014em] transition-colors duration-200 ${surface.cta}`}
                   >
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 ease-dk-ease group-hover:translate-x-5" />
-                    <ArrowRight className="w-3.5 h-3.5 absolute -translate-x-5 transition-transform duration-300 ease-dk-ease group-hover:translate-x-0" />
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => onAction(e, index)}
-                  aria-label={`${project.title} GitHub`}
-                  className={`w-[42px] h-[42px] rounded-full border inline-flex items-center justify-center transition-colors duration-200 ${surface.githubBtn}`}
-                >
-                  <Github className="w-4 h-4" />
-                </button>
+                    <span>View project</span>
+                    <span
+                      className={`relative w-[30px] h-[30px] rounded-full flex items-center justify-center overflow-hidden ${surface.ctaCircle}`}
+                    >
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 ease-dk-ease group-hover:translate-x-5" />
+                      <ArrowRight className="w-3.5 h-3.5 absolute -translate-x-5 transition-transform duration-300 ease-dk-ease group-hover:translate-x-0" />
+                    </span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => onAction(e, index)}
+                    className={`h-[42px] pl-[18px] pr-[6px] rounded-full inline-flex items-center gap-3 font-sans text-[13.5px] font-semibold tracking-[-0.014em] transition-colors duration-200 ${surface.cta}`}
+                  >
+                    <span>View project</span>
+                    <span
+                      className={`relative w-[30px] h-[30px] rounded-full flex items-center justify-center overflow-hidden ${surface.ctaCircle}`}
+                    >
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 ease-dk-ease group-hover:translate-x-5" />
+                      <ArrowRight className="w-3.5 h-3.5 absolute -translate-x-5 transition-transform duration-300 ease-dk-ease group-hover:translate-x-0" />
+                    </span>
+                  </button>
+                )}
+                {hasGithubLink ? (
+                  <a
+                    href={project.githubLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      soundEngine.playButtonPress(index);
+                    }}
+                    aria-label={`${project.title} GitHub`}
+                    className={`w-[42px] h-[42px] rounded-full border inline-flex items-center justify-center transition-colors duration-200 ${surface.githubBtn}`}
+                  >
+                    <Github className="w-4 h-4" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => onAction(e, index)}
+                    aria-label={`${project.title} GitHub`}
+                    className={`w-[42px] h-[42px] rounded-full border inline-flex items-center justify-center transition-colors duration-200 ${surface.githubBtn}`}
+                  >
+                    <Github className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -289,7 +349,7 @@ const FeaturedWorkCard = ({
               <img
                 src={project.image}
                 alt={project.title}
-                className="w-full h-full object-cover transition-transform duration-700 ease-dk-ease group-hover:scale-[1.03]"
+                className={`w-full h-full object-cover ${project.imageClassName ?? "object-center"} transition-transform duration-700 ease-dk-ease group-hover:scale-[1.03]`}
                 loading="lazy"
               />
             </div>
@@ -454,38 +514,34 @@ const ProjectsSection = () => {
         {/* Full-bleed Amber Wipe Fill on Desktop Hover */}
         <div
           aria-hidden="true"
-          className={`hidden lg:block absolute inset-0 bg-primary origin-left transition-transform duration-500 ease-dk-ease ${
-            isHovered ? "scale-x-100" : "scale-x-0"
-          }`}
+          className={`hidden lg:block absolute inset-0 bg-primary origin-left transition-transform duration-500 ease-dk-ease ${isHovered ? "scale-x-100" : "scale-x-0"
+            }`}
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-6 md:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center transition-transform duration-500 ease-dk-ease lg:group-hover:translate-x-2">
           <div className="lg:col-span-5 flex items-baseline gap-4 md:gap-6">
             <span
-              className={`font-mono text-xs tracking-[0.2em] transition-colors duration-300 ${
-                isHovered
-                  ? "lg:text-primary-foreground/80 text-primary"
-                  : "text-primary"
-              }`}
+              className={`font-mono text-xs tracking-[0.2em] transition-colors duration-300 ${isHovered
+                ? "lg:text-primary-foreground/80 text-primary"
+                : "text-primary"
+                }`}
             >
               0{displayIndex + 1}
             </span>
             <div>
               <span
-                className={`block font-mono text-[10px] uppercase tracking-[0.2em] mb-1 transition-colors duration-300 ${
-                  isHovered
-                    ? "lg:text-primary-foreground/70 text-muted-foreground"
-                    : "text-muted-foreground"
-                }`}
+                className={`block font-mono text-[10px] uppercase tracking-[0.2em] mb-1 transition-colors duration-300 ${isHovered
+                  ? "lg:text-primary-foreground/70 text-muted-foreground"
+                  : "text-muted-foreground"
+                  }`}
               >
                 [ {project.category} ]
               </span>
               <h3
-                className={`font-display text-3xl md:text-5xl font-extrabold uppercase italic tracking-tight transition-colors duration-300 ${
-                  isHovered
-                    ? "lg:text-primary-foreground text-foreground"
-                    : "text-foreground"
-                }`}
+                className={`font-display text-3xl md:text-5xl font-extrabold uppercase italic tracking-tight transition-colors duration-300 ${isHovered
+                  ? "lg:text-primary-foreground text-foreground"
+                  : "text-foreground"
+                  }`}
               >
                 {project.title}
               </h3>
@@ -493,11 +549,10 @@ const ProjectsSection = () => {
           </div>
 
           <p
-            className={`lg:col-span-3 text-sm leading-relaxed transition-colors duration-300 ${
-              isHovered
-                ? "lg:text-primary-foreground/85 text-muted-foreground"
-                : "text-muted-foreground"
-            }`}
+            className={`lg:col-span-3 text-sm leading-relaxed transition-colors duration-300 ${isHovered
+              ? "lg:text-primary-foreground/85 text-muted-foreground"
+              : "text-muted-foreground"
+              }`}
           >
             {project.description}
           </p>
@@ -506,11 +561,10 @@ const ProjectsSection = () => {
             {project.tags.map((tag) => (
               <span
                 key={tag}
-                className={`px-2.5 py-1 rounded-sm font-mono text-[10px] uppercase tracking-wider border transition-colors duration-300 ${
-                  isHovered
-                    ? "lg:border-primary-foreground/30 lg:text-primary-foreground lg:bg-primary-foreground/10 border-border text-foreground/80 bg-secondary/70"
-                    : "border-border text-foreground/80 bg-secondary/60"
-                }`}
+                className={`px-2.5 py-1 rounded-sm font-mono text-[10px] uppercase tracking-wider border transition-colors duration-300 ${isHovered
+                  ? "lg:border-primary-foreground/30 lg:text-primary-foreground lg:bg-primary-foreground/10 border-border text-foreground/80 bg-secondary/70"
+                  : "border-border text-foreground/80 bg-secondary/60"
+                  }`}
               >
                 {tag}
               </span>
@@ -521,11 +575,10 @@ const ProjectsSection = () => {
             <button
               type="button"
               onClick={(e) => handleComingSoon(e, trackIndex)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-wider border transition-colors duration-300 ${
-                isHovered
-                  ? "lg:border-primary-foreground lg:bg-primary-foreground lg:text-primary border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground hover:border-primary hover:text-primary"
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-wider border transition-colors duration-300 ${isHovered
+                ? "lg:border-primary-foreground lg:bg-primary-foreground lg:text-primary border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-foreground hover:border-primary hover:text-primary"
+                }`}
             >
               <ExternalLink className="w-3 h-3" />
               <span>Demo</span>
@@ -534,20 +587,18 @@ const ProjectsSection = () => {
               type="button"
               onClick={(e) => handleComingSoon(e, trackIndex)}
               aria-label={`${project.title} GitHub`}
-              className={`inline-flex items-center justify-center w-8 h-8 rounded-sm border transition-colors duration-300 ${
-                isHovered
-                  ? "lg:border-primary-foreground/40 lg:text-primary-foreground hover:lg:bg-primary-foreground/15 border-border text-foreground"
-                  : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/50"
-              }`}
+              className={`inline-flex items-center justify-center w-8 h-8 rounded-sm border transition-colors duration-300 ${isHovered
+                ? "lg:border-primary-foreground/40 lg:text-primary-foreground hover:lg:bg-primary-foreground/15 border-border text-foreground"
+                : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/50"
+                }`}
             >
               <Github className="w-3.5 h-3.5" />
             </button>
             <ArrowUpRight
-              className={`hidden lg:block w-5 h-5 ml-1 transition-transform duration-300 ${
-                isHovered
-                  ? "text-primary-foreground translate-x-0.5 -translate-y-0.5"
-                  : "text-muted-foreground"
-              }`}
+              className={`hidden lg:block w-5 h-5 ml-1 transition-transform duration-300 ${isHovered
+                ? "text-primary-foreground translate-x-0.5 -translate-y-0.5"
+                : "text-muted-foreground"
+                }`}
             />
           </div>
 
@@ -597,11 +648,10 @@ const ProjectsSection = () => {
                     soundEngine.playButtonPress(idx);
                   }}
                   onMouseEnter={() => soundEngine.playNavTick(idx)}
-                  className={`px-3.5 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-[0.15em] border transition-colors duration-250 ${
-                    isActive
-                      ? "bg-primary text-primary-foreground border-primary font-semibold"
-                      : "border-border bg-card/60 text-muted-foreground hover:text-foreground hover:border-foreground/40"
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-[0.15em] border transition-colors duration-250 ${isActive
+                    ? "bg-primary text-primary-foreground border-primary font-semibold"
+                    : "border-border bg-card/60 text-muted-foreground hover:text-foreground hover:border-foreground/40"
+                    }`}
                 >
                   {cat}
                 </button>
@@ -679,9 +729,8 @@ const ProjectsSection = () => {
       <div
         ref={followerRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed top-0 left-0 z-40 hidden lg:block w-[330px] rounded-sm overflow-hidden border border-primary/60 bg-card shadow-[0_24px_60px_rgba(0,0,0,0.72)] transition-all duration-300 ease-dk-ease ${
-          hoveredState.project ? "opacity-100 scale-100" : "opacity-0 scale-90"
-        }`}
+        className={`pointer-events-none fixed top-0 left-0 z-40 hidden lg:block w-[330px] rounded-sm overflow-hidden border border-primary/60 bg-card shadow-[0_24px_60px_rgba(0,0,0,0.72)] transition-all duration-300 ease-dk-ease ${hoveredState.project ? "opacity-100 scale-100" : "opacity-0 scale-90"
+          }`}
         style={{ willChange: "transform" }}
       >
         <div className="relative aspect-[16/10] bg-black overflow-hidden">
